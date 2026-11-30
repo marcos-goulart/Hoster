@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env.local
 .env
+
+# Cloudflare Wrangler local state
+.wrangler/

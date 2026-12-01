@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" />
@@ -11,8 +11,89 @@
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      #initial-loader,
+      #initial-loader * {
+        box-sizing: border-box;
+      }
+
+      #initial-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f9f8f6;
+        opacity: 1;
+        transition: opacity 0.3s ease-out;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        line-height: 1.4;
+      }
+
+      #initial-loader.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #initial-loader .initial-loading-window {
+        min-width: min(20rem, calc(100vw - 2rem));
+        padding: 2rem 2.5rem;
+        background-color: #ffffff;
+        border-radius: 1rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.85rem;
+      }
+
+      #initial-loader .initial-spinner {
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 3px solid #e2e8f0;
+        border-top-color: #8c5a3c;
+        border-radius: 50%;
+        animation: hosterInitialSpin 0.75s linear infinite;
+      }
+
+      #initial-loader .initial-loading-title {
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #0f172a;
+        margin: 0;
+      }
+
+      #initial-loader .initial-loading-subtext {
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #64748b;
+        margin: 0;
+      }
+
+      @keyframes hosterInitialSpin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="initial-loader" role="status" aria-live="polite" aria-label="Carregando aplicação">
+      <div class="initial-loading-window">
+        <div class="initial-spinner" aria-hidden="true"></div>
+        <h3 class="initial-loading-title">Carregando...</h3>
+        <p class="initial-loading-subtext">Buscando as melhores opções para você</p>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

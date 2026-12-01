@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { isValidCardNumber } from '../utils/paymentUtils'
 import type { PaymentMethod } from '../pages/PaymentPage/types'
 import { userService } from '../services/userService'
+import { triggerNotificationsRefresh } from './useNotifications'
 
 interface UsePaymentFormOptions {
   bookingId?: string
@@ -118,6 +119,7 @@ export function usePaymentForm(options?: UsePaymentFormOptions) {
         setTimeout(() => {
           setIsProcessing(false)
           setIsPaid(true)
+          triggerNotificationsRefresh()
           setTimeout(() => {
             navigate('/minhas-viagens')
           }, 2500)

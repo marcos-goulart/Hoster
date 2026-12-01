@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -38,7 +38,8 @@ function preloadBannerImage(bannerUrl: string | null): Promise<void> {
 export function PageLoadingProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const routeKey = `${location.pathname}${location.search}`
-  const [isLoading, setIsloading] = useState(true)
+  const [isLoading, setIsloading] = useState(false)
+  const isInitialMountRef = useRef(true)
 
   const stopLoading = useCallback(() => {
     setIsloading(false)
@@ -50,6 +51,18 @@ export function PageLoadingProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    // No carregamento inicial (F5), o #initial-loader do HTML assume a transição sem duplicar
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false
+      const bannerUrl = getBannerForPath(location.pathname)
+      void preloadBannerImage(bannerUrl).then(() => {
+        requestAnimationFrame(() => {
+          ScrollTrigger.refresh()
+        })
+      })
+      return
+    }
+
     let isMounted = true
 
     // Timeout de segurança de 800ms para destravar caso a URL seja a mesma ou a promise demore

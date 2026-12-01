@@ -111,6 +111,8 @@ flowchart TD
 
 ### 4. Checkout, "My Trips" & Digital Voucher
 - **Checkout (`PaymentPage` + `usePaymentForm`)**:
+  - **Real Data Reconstruction via `:bookingId`**: fetches authoritative booking data from `GET /api/bookings/:id` (zero mock fallbacks), rendering a loading skeleton while fetching and redirecting already-paid or cancelled bookings to `/minhas-viagens`.
+  - **Smart Reminder on Checkout Abandonment**: dispatches `POST /api/bookings/:id/payment-reminder` only if the user leaves without completing payment — both on SPA unmount (updating the bell immediately) and on tab/browser close (`pagehide` using `fetch(..., { keepalive: true })`), preventing duplicates.
   - **PIX (`PixPaymentSection`)**: QR Code rendering, copy-paste key, and live expiration timer.
   - **Credit Card (`CreditCardForm`)**: validated card form supporting installments up to 12x.
   - Payment confirmation (`PATCH /api/bookings/:id/confirm`) with success modal (`PaymentSuccessModal`).
@@ -122,12 +124,13 @@ flowchart TD
 
 ### 5. Navbar Notification Center
 - **Interactive Bell (`NotificationBell` + `useNotifications`)**:
-  - Toggles visually between hollow outline (`FaRegBell`) when closed and solid filled (`FaBell`) when open, displaying an unread badge (`9+` cap).
-  - Supports individual and global (broadcast) notifications with automatic revalidation on window focus/route changes and **optimistic updates** with rollback.
+  - Toggles visually between hollow outline (`FaRegBell`) when closed and solid filled (`FaBell`) when open, displaying an unread badge (`9+` cap) and full unwrapped descriptions without ellipsis truncation.
+  - Supports individual and global (broadcast) notifications with automatic revalidation on window focus, route changes, and internal events (`hoster:notifications-refresh`), plus **optimistic updates** with rollback.
   - Individual and batch read/delete actions, event-specific icons, PT-BR relative timestamps (`formatRelativeTime`), and direct navigation via `actionUrl`.
 
-### 6. Visual Experience & HTTP Resilience
-- **Styling & Motion**: centralized theme in **Styled Components**, scroll-triggered animations via **GSAP + ScrollTrigger** (`useHomeAnimations`), smooth scrolling with **Lenis** (`useSmoothScroll`), custom scrollbar, and `PageLoadingOverlay`.
+### 6. Visual Experience, Initial Preloader & HTTP Resilience
+- **Zero-Blank Initial Preloader (`index.html` + `App.tsx`)**: pure HTML/CSS `#initial-loader` rendered at millisecond 0 (`#f9f8f6` backdrop, isolated styles immune to `GlobalStyle` overrides), fading out smoothly once initial Firebase session verification completes — eliminating blank screens and duplicate loaders.
+- **Styling & Motion**: centralized theme in **Styled Components**, scroll-triggered animations via **GSAP + ScrollTrigger** (`useHomeAnimations`), smooth scrolling with **Lenis** (`useSmoothScroll`), custom scrollbar, and `PageLoadingOverlay` for explicit internal navigation.
 - **Network Resilience (`src/services/api.ts`)**: Axios interceptors inject the Firebase ID Token automatically and deduplicate connection errors (`ERR_NETWORK` / `ECONNABORTED` / `!error.response`) using a fixed Sonner toast ID (`server-connection-error`) and a `4000ms` cooldown window to prevent toast flooding.
 
 ---
@@ -164,10 +167,10 @@ npm run test
 npm run test:run
 ```
 
-### Test Suite Coverage (11 files / 65 tests)
+### Test Suite Coverage (12 files / 69 tests)
 - **Navigation & Menus**: `NavBar`, `NotificationBell` (badge, popover, mark-as-read, delete, outline/filled icon toggle), and `UserDropdownMenu`.
 - **Search & Filters**: `SearchForm` (inputs, submission, URL query params), `FilterComponent`, and `SearchResult` (combined filters and price range).
-- **Critical Journeys**: `Login`, `HotelCard`, `Reservation` (skeleton, price recalculation, favorites, lightbox, pre-booking), and `MyBookings` (filters, 2h TTL, voucher modal with scroll lock, cancellation).
+- **Critical Journeys**: `Login`, `HotelCard`, `Reservation` (skeleton, price recalculation, favorites, lightbox, pre-booking), `PaymentPage` (real `:bookingId` reconstruction, paid-booking redirect, unmount & `keepalive` `pagehide` reminder), and `MyBookings` (filters, 2h TTL, voucher modal with scroll lock, cancellation).
 - **HTTP Layer**: `src/services/api.test.ts` (token injection, connection error deduplication, and cooldown).
 
 > **CI/CD Note:** Automated GitHub Actions test pipelines run in the backend repository ([`hoster-api`](https://github.com/marcos-goulart/hoster-api)), while the frontend provides static production builds and Cloudflare Pages local preview (`npm run preview:pages`).

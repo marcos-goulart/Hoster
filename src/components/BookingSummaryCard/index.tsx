@@ -15,17 +15,24 @@ export function BookingSummaryCard({
   bookingId,
   periodoDisplay,
 }: BookingSummaryCardProps) {
-  const hotelName = booking?.room?.hotel?.name || 'Grand Palace Resort & Spa'
-  const hotelAddress = booking?.room?.hotel?.address || 'Avenida Atlântica, 1500'
-  const roomTitle = booking?.room?.title || booking?.room?.name || 'Suíte Presidencial Vista Mar'
-  const pricePerNight = booking?.room?.pricePerNight || booking?.room?.price || 850.0
-  const nightsCount = booking?.nights || 3
-  const serviceFee = 120.0
+  const hotel = booking?.hotel || booking?.room?.hotel
+  const hotelName = hotel?.name || 'Acomodação Hoster'
+  const hotelAddress =
+    hotel?.address ||
+    (hotel?.city && hotel?.state ? `${hotel.city}, ${hotel.state}` : 'Endereço não informado')
+  const roomTitle = booking?.room?.title || booking?.room?.name || 'Quarto selecionado'
+  const nightsCount = booking?.nights || 1
+  const serviceFee = booking?.serviceFee ?? 120.0
+  const pricePerNight =
+    booking?.roomPricePerNight ||
+    booking?.room?.pricePerNight ||
+    booking?.room?.price ||
+    Math.max(0, ((booking?.totalPrice || 0) - serviceFee) / nightsCount)
   const roomSubtotal = pricePerNight * nightsCount
-  const totalPrice = booking?.totalPrice || roomSubtotal + serviceFee
+  const totalPrice = booking?.totalPrice ?? roomSubtotal + serviceFee
 
   const hotelPhoto =
-    booking?.room?.hotel?.photos?.[0] ||
+    hotel?.photos?.[0] ||
     'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
 
   const formattedCheckIn = sanitizeAndFormatDate(booking?.checkIn)
@@ -70,7 +77,7 @@ export function BookingSummaryCard({
         <div className="price-breakdown">
           <div className="row">
             <span>Hóspede principal</span>
-            <strong>{booking?.guestFullName || 'Marcos Goulart'}</strong>
+            <strong>{booking?.guestFullName || 'Hóspede'}</strong>
           </div>
           <div className="row">
             <span>Duração</span>

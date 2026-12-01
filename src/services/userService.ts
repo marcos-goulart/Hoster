@@ -68,6 +68,15 @@ export const userService = {
     return data.data
   },
 
+  async getBookingById(bookingId: string): Promise<BookingRecord> {
+    const { data } = await api.get(`/bookings/${bookingId}`)
+    return data.data
+  },
+
+  async sendPaymentReminder(bookingId: string): Promise<void> {
+    await api.post(`/bookings/${bookingId}/payment-reminder`)
+  },
+
   async confirmBooking(bookingId: string): Promise<BookingRecord> {
     const { data } = await api.patch(`/bookings/${bookingId}/confirm`)
     return data.data

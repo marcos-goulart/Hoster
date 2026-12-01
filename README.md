@@ -36,6 +36,7 @@ O **Hoster Frontend** (`hotel-react-vite`) é a interface web da plataforma de h
 Hospedada em produção na **Cloudflare Pages** ([`https://hoster-7tv.pages.dev/`](https://hoster-7tv.pages.dev/)) com regra de fallback SPA configurada via `public/_redirects`, a aplicação consome de forma desacoplada a API REST [**`hoster-api`**](https://github.com/marcos-goulart/hoster-api) (hospedada no Render via `VITE_API_URL`) e gerencia a identidade dos usuários através do **Firebase Authentication**.
 
 Principais pilares da aplicação:
+
 - **Busca e Disponibilidade em Tempo Real**: motor de pesquisa com autocomplete de destinos, calendário duplo interativo, datas flexíveis e filtros dinâmicos sincronizados com a API.
 - **Autenticação Híbrida e Segura**: suporte a login social via Google OAuth e cadastro/login por E-mail e Senha com verificação obrigatória e injeção automática de Bearer JWT nas requisições.
 - **Ciclo Completo de Reserva**: seleção de quartos com cálculo em tempo real, pré-reserva, checkout via PIX ou Cartão de Crédito, gestão de "Minhas Viagens", cancelamento e emissão de voucher.
@@ -87,6 +88,7 @@ flowchart TD
 ## 🚀 Funcionalidades Implementadas
 
 ### 1. Vitrine, Busca Avançada e Filtros Dinâmicos
+
 - **Vitrine & Carrosséis (`MainPage`, `Highlights`, `Promotions`, `Differentials`)**: exibição de acomodações em destaque e promoções, além de listagem dedicada por categoria (`/hoteis/:category`).
 - **Formulário de Busca (`SearchForm` + `useSearchForm`)**:
   - Autocomplete inteligente de destinos via `/api/searchSuggestions`.
@@ -95,6 +97,7 @@ flowchart TD
 - **Resultados e Filtros (`SearchResultPage` + `FilterComponent`)**: filtragem por faixa de preço e comodidades (Wi-Fi, Piscina, Café da Manhã, Estacionamento, etc.), respeitando a disponibilidade real retornada pela API.
 
 ### 2. Detalhes do Hotel, Simulação e Pré-Reserva
+
 - **Página da Acomodação (`ReservationPage` + `useReservation`)**:
   - Galeria fotográfica interativa com modal **Lightbox** (`HotelGallery` + `ImageLightboxModal`).
   - Seleção de quartos (`RoomSelector`) com recálculo instantâneo de diárias, taxa de serviço e valor total.
@@ -102,6 +105,7 @@ flowchart TD
   - Formulário do hóspede principal (`CheckoutStickyCard` + `useCheckoutForm`) com máscaras de CPF e telefone para criação da pré-reserva (`PENDING_PAYMENT`).
 
 ### 3. Autenticação Híbrida & Proteção de Rotas
+
 - **Firebase Auth (`AuthContext` + `AuthModal`)**:
   - **Google OAuth** (`signInWithPopup`).
   - **E-mail e Senha** (`LoginForm` / `RegisterForm`) validados com **React Hook Form + Zod** (`src/schemas/authSchemas.ts`), exigindo verificação de e-mail (`sendEmailVerification`) antes de liberar rotas privadas.
@@ -110,7 +114,10 @@ flowchart TD
   - Redireciona acessos não autenticados em `/perfil`, `/minhas-viagens` e `/favoritos`.
 
 ### 4. Checkout, "Minhas Viagens" e Voucher
+
 - **Checkout (`PaymentPage` + `usePaymentForm`)**:
+  - **Reconstrução por `:bookingId`**: busca os dados reais da reserva via `GET /api/bookings/:id` (sem fallbacks mockados), exibindo skeleton durante o carregamento e redirecionando reservas já pagas/canceladas para `/minhas-viagens`.
+  - **Lembrete Inteligente ao Abandonar Checkout**: dispara `POST /api/bookings/:id/payment-reminder` apenas se o usuário sair da tela sem concluir o pagamento — tanto via navegação SPA (cleanup + atualização imediata do sininho) quanto ao fechar a aba/navegador (`pagehide` com `fetch(..., { keepalive: true })`), sem duplicidade.
   - **PIX (`PixPaymentSection`)**: QR Code, código copia-e-cola e contador regressivo de expiração.
   - **Cartão de Crédito (`CreditCardForm`)**: formulário validado com opções de parcelamento em até 12x.
   - Confirmação de pagamento (`PATCH /api/bookings/:id/confirm`) com modal de sucesso (`PaymentSuccessModal`).
@@ -121,28 +128,31 @@ flowchart TD
   - **Voucher Digital (`BookingDetailsModal`)**: detalhes completos da estadia, scroll lock no documento compatível com Lenis, barra de progresso de leitura e impressão de voucher.
 
 ### 5. Central de Notificações na Navbar
+
 - **Sino Interativo (`NotificationBell` + `useNotifications`)**:
-  - Alterna entre ícone oco (`FaRegBell`) quando fechado e preenchido (`FaBell`) ao abrir o popover, exibindo badge com contagem de não lidas (limitado a `9+`).
-  - Suporte a notificações individuais e globais (broadcast), com revalidação automática no foco da janela e troca de rota, além de **optimistic updates** com rollback.
+  - Alterna entre ícone oco (`FaRegBell`) quando fechado e preenchido (`FaBell`) ao abrir o popover, exibindo badge com contagem de não lidas (limitado a `9+`) e texto completo sem truncamento por reticências.
+  - Suporte a notificações individuais e globais (broadcast), com revalidação automática no foco da janela, troca de rota e eventos internos (`hoster:notifications-refresh`), além de **optimistic updates** com rollback.
   - Ações de marcar como lida (individual e em lote), excluir (individual e em lote), ícones contextuais por evento, tempo relativo em PT-BR (`formatRelativeTime`) e redirecionamento via `actionUrl`.
 
-### 6. Experiência Visual e Resiliência HTTP
-- **Estilização & Animações**: tema centralizado em **Styled Components**, animações com **GSAP + ScrollTrigger** (`useHomeAnimations`), rolagem suave com **Lenis** (`useSmoothScroll`), scrollbar customizada e `PageLoadingOverlay`.
+### 6. Experiência Visual, Carregamento Inicial e Resiliência HTTP
+
+- **Preloader Inicial Contínuo (`index.html` + `App.tsx`)**: `#initial-loader` em HTML/CSS puro renderizado no milissegundo 0 (fundo `#f9f8f6`, estilos isolados contra sobrescritas de `GlobalStyle`), com _fade-out_ suave após a verificação inicial da sessão Firebase, eliminando tela em branco e duplicação de loaders.
+- **Estilização & Animações**: tema centralizado em **Styled Components**, animações com **GSAP + ScrollTrigger** (`useHomeAnimations`), rolagem suave com **Lenis** (`useSmoothScroll`), scrollbar customizada e `PageLoadingOverlay` para navegações internas explícitas.
 - **Resiliência de Rede (`src/services/api.ts`)**: interceptor Axios que injeta automaticamente o Firebase ID Token e deduplica erros de conexão (`ERR_NETWORK` / `ECONNABORTED` / `!error.response`) usando um ID fixo no Sonner (`server-connection-error`) com cooldown de `4000ms`, evitando rajadas de toasts duplicados.
 
 ---
 
 ## 🛠️ Stack Tecnológica & Decisões de Engenharia
 
-| Categoria | Tecnologia (Versão) | Papel e Decisão Arquitetural |
-| :--- | :--- | :--- |
-| **Core & Build** | React `^19.2.0`, TypeScript `~5.9.3`, Vite `^7.3.1` | Tipagem estrita (`tsc -b`), HMR instantâneo e bundle otimizado para SPA estática. |
-| **Roteamento & Deploy** | React Router DOM `^7.13.0`, Cloudflare Pages (`public/_redirects`) | Rotas públicas e protegidas; fallback `/* /index.html 200` garante refresh direto em qualquer rota na borda. |
-| **Estilização** | Styled Components `^6.3.9`, `styled-normalize` `^8.1.1` | CSS-in-JS escopado com `ThemeProvider` e tokens centralizados em `src/styles/theme.ts`. |
-| **Auth & HTTP** | Firebase `^12.19.0`, Axios `^1.20.0` | Sessão gerenciada pelo Firebase Web SDK; interceptors no Axios injetam `Bearer <token>` e centralizam erros. |
-| **Formulários** | React Hook Form `^7.87.0`, Zod `^4.6.2`, `@hookform/resolvers` | Validação declarativa de login, cadastro e checkout com zero re-renders desnecessários. |
-| **Animações & UI** | GSAP `^3.15.0`, `@gsap/react`, Lenis `^1.3.26`, Sonner `^2.0.8`, React Icons `^5.5.0` | Scroll suave desacoplado, animações controladas via `gsap.context()` e toasts com deduplicação. |
-| **Testes & Qualidade** | Vitest `^4.1.11`, Testing Library (`@testing-library/react` `^16.3.2`), ESLint `^9.39.1`, Prettier `^3.9.6` | Testes de unidade/componente em `jsdom` + pipeline rígido de `typecheck` e `lint --max-warnings 0`. |
+| Categoria               | Tecnologia (Versão)                                                                                         | Papel e Decisão Arquitetural                                                                                 |
+| :---------------------- | :---------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| **Core & Build**        | React `^19.2.0`, TypeScript `~5.9.3`, Vite `^7.3.1`                                                         | Tipagem estrita (`tsc -b`), HMR instantâneo e bundle otimizado para SPA estática.                            |
+| **Roteamento & Deploy** | React Router DOM `^7.13.0`, Cloudflare Pages (`public/_redirects`)                                          | Rotas públicas e protegidas; fallback `/* /index.html 200` garante refresh direto em qualquer rota na borda. |
+| **Estilização**         | Styled Components `^6.3.9`, `styled-normalize` `^8.1.1`                                                     | CSS-in-JS escopado com `ThemeProvider` e tokens centralizados em `src/styles/theme.ts`.                      |
+| **Auth & HTTP**         | Firebase `^12.19.0`, Axios `^1.20.0`                                                                        | Sessão gerenciada pelo Firebase Web SDK; interceptors no Axios injetam `Bearer <token>` e centralizam erros. |
+| **Formulários**         | React Hook Form `^7.87.0`, Zod `^4.6.2`, `@hookform/resolvers`                                              | Validação declarativa de login, cadastro e checkout com zero re-renders desnecessários.                      |
+| **Animações & UI**      | GSAP `^3.15.0`, `@gsap/react`, Lenis `^1.3.26`, Sonner `^2.0.8`, React Icons `^5.5.0`                       | Scroll suave desacoplado, animações controladas via `gsap.context()` e toasts com deduplicação.              |
+| **Testes & Qualidade**  | Vitest `^4.1.11`, Testing Library (`@testing-library/react` `^16.3.2`), ESLint `^9.39.1`, Prettier `^3.9.6` | Testes de unidade/componente em `jsdom` + pipeline rígido de `typecheck` e `lint --max-warnings 0`.          |
 
 ---
 
@@ -164,10 +174,11 @@ npm run test
 npm run test:run
 ```
 
-### Cobertura da Suíte (11 arquivos / 65 testes)
+### Cobertura da Suíte (12 arquivos / 69 testes)
+
 - **Navegação & Menus**: `NavBar`, `NotificationBell` (badge, popover, marcação de leitura, exclusão, alternância ícone oco/preenchido) e `UserDropdownMenu`.
 - **Busca & Filtros**: `SearchForm` (campos, submissão e datas na URL), `FilterComponent` e `SearchResult` (filtros combinados e faixa de preço).
-- **Jornadas Críticas**: `Login`, `HotelCard`, `Reservation` (skeleton, recálculo, favoritos, lightbox, pré-reserva) e `MyBookings` (filtros, TTL 2h, modal de voucher com scroll lock, cancelamento).
+- **Jornadas Críticas**: `Login`, `HotelCard`, `Reservation` (skeleton, recálculo, favoritos, lightbox, pré-reserva), `PaymentPage` (reconstrução real por `:bookingId`, redirecionamento de reservas pagas, lembrete no unmount e `pagehide` com `keepalive`) e `MyBookings` (filtros, TTL 2h, modal de voucher com scroll lock, cancelamento).
 - **Camada HTTP**: `src/services/api.test.ts` (injeção de token, deduplicação e cooldown de erros de rede).
 
 > **Sobre CI/CD:** O pipeline automatizado de testes no GitHub Actions encontra-se no repositório da API ([`hoster-api`](https://github.com/marcos-goulart/hoster-api)), enquanto o frontend realiza build estático e preview compatível com Cloudflare Pages (`npm run preview:pages`).
@@ -220,11 +231,13 @@ hotel-react-vite/
 ## ⚙️ Como Rodar Localmente & Variáveis de Ambiente
 
 ### Pré-requisitos
+
 - **Node.js** `v20.x` LTS ou superior e **npm**
 - Instância da [**`hoster-api`**](https://github.com/marcos-goulart/hoster-api) acessível (localmente em `http://localhost:3001/api` ou via URL do Render)
 - Projeto configurado no **Firebase Authentication** (Google OAuth e E-mail/Senha habilitados)
 
 ### 1. Clonar o Repositório e Instalar Dependências
+
 ```bash
 git clone https://github.com/marcos-goulart/Hoster.git
 cd Hoster
@@ -232,6 +245,7 @@ npm install
 ```
 
 ### 2. Configurar Variáveis de Ambiente (`.env.local`)
+
 Crie o arquivo `.env.local` na raiz do projeto utilizando como base o `.env.example`:
 
 ```bash
@@ -276,4 +290,4 @@ npm run preview:pages
 Este projeto foi idealizado e desenvolvido por:
 
 **Marcos Vinicius de Souza Goulart**  
-*Desenvolvedor Full Stack & Engenheiro de Software*
+_Desenvolvedor Full Stack & Engenheiro de Software_

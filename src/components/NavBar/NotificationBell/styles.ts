@@ -68,7 +68,7 @@ export const PopoverContainer = styled.div`
   position: absolute;
   top: calc(100% + 0.65rem);
   right: -1rem;
-  width: 380px;
+  width: 420px;
   max-width: calc(100vw - 2rem);
   background-color: #ffffff;
   border-radius: 0.75rem;
@@ -182,7 +182,7 @@ export const NotificationItemRow = styled.div<{ $isRead: boolean }>`
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.85rem 1rem;
+  padding: 0.9rem 1.1rem;
   border-bottom: 1px solid ${(props) => props.theme.colors.borderColor || '#E8E2DB'};
   background-color: ${(props) =>
     props.$isRead ? '#ffffff' : props.theme.colors.bgMain || '#FAFAF7'};
@@ -273,15 +273,13 @@ export const NotificationItemRow = styled.div<{ $isRead: boolean }>`
     .message-text {
       margin: 0;
       font-size: 0.8rem;
-      line-height: 1.35;
+      line-height: 1.45;
       color: ${(props) =>
         props.$isRead
           ? props.theme.colors.textMuted || '#736964'
           : props.theme.colors.textMain || '#332B27'};
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      white-space: normal;
+      word-break: break-word;
     }
   }
 

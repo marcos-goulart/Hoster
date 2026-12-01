@@ -4,6 +4,12 @@ import { useAuth } from './useAuth'
 import { notificationService } from '../services/notificationService'
 import type { NotificationItem } from '../types/notification'
 
+export const NOTIFICATIONS_REFRESH_EVENT = 'hoster:notifications-refresh'
+
+export function triggerNotificationsRefresh(): void {
+  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_REFRESH_EVENT))
+}
+
 export function useNotifications() {
   const { user, isLogged } = useAuth()
   const location = useLocation()
@@ -49,17 +55,19 @@ export function useNotifications() {
     }
   }, [fetchNotifications, location.pathname])
 
-  // Revalida quando a janela ganha foco (window.focus)
+  // Revalida quando a janela ganha foco (window.focus) ou quando evento global é disparado
   useEffect(() => {
-    function handleFocus() {
+    function handleRefresh() {
       if (isLogged && user) {
         void fetchNotifications()
       }
     }
 
-    window.addEventListener('focus', handleFocus)
+    window.addEventListener('focus', handleRefresh)
+    window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, handleRefresh)
     return () => {
-      window.removeEventListener('focus', handleFocus)
+      window.removeEventListener('focus', handleRefresh)
+      window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, handleRefresh)
     }
   }, [fetchNotifications, isLogged, user])
 

@@ -33,7 +33,7 @@ export function BookingSummaryCard({
 
   const hotelPhoto =
     hotel?.photos?.[0] ||
-    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
+    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=75'
 
   const formattedCheckIn = sanitizeAndFormatDate(booking?.checkIn)
   const formattedCheckOut = sanitizeAndFormatDate(booking?.checkOut)

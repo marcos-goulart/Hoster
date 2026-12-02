@@ -19,7 +19,8 @@ export const Main = styled.main`
     margin-bottom: 2.5rem !important;
     width: 100% !important;
 
-    h1 {
+    h1,
+    h2 {
       text-align: center !important;
       font-family: ${(props) => props.theme.fontFamily.heading};
       font-weight: ${(props) => props.theme.fontWeight.semibold} !important;

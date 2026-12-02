@@ -12,7 +12,7 @@ interface HotelCardResultProps {
 }
 
 const DEFAULT_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
+  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=75'
 
 function resolvePhotoUrl(hotel: Hotel): string {
   const rawPhoto = hotel.photos?.[0] || hotel.images?.[0]

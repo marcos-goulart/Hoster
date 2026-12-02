@@ -14,7 +14,7 @@ export const FooterContainer = styled.footer`
   }
 
   .copy {
-    color: #8c8078;
+    color: #c7bdb6;
     background-color: transparent;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     align-items: center !important;

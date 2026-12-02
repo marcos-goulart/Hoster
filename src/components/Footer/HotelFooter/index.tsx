@@ -10,23 +10,23 @@ export function HotelFooter() {
         parceiros os melhores lugares para ter um lazer e um descanso excelente e merecido.
       </p>
       <p>
-        <a href="#" title="Facebook">
-          <i className="facebook">
+        <a href="#" title="Facebook" aria-label="Facebook">
+          <i className="facebook" aria-hidden="true">
             <FaFacebookF />
           </i>
         </a>
-        <a href="#" title="Twitter">
-          <i className="x">
+        <a href="#" title="Twitter" aria-label="Twitter">
+          <i className="x" aria-hidden="true">
             <FaXTwitter />
           </i>
         </a>
-        <a href="#" title="Instagram">
-          <i className="instagram">
+        <a href="#" title="Instagram" aria-label="Instagram">
+          <i className="instagram" aria-hidden="true">
             <FaInstagram />
           </i>
         </a>
-        <a href="#" title="Youtube">
-          <i className="youtube">
+        <a href="#" title="Youtube" aria-label="Youtube">
+          <i className="youtube" aria-hidden="true">
             <FaYoutube />
           </i>
         </a>

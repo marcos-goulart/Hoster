@@ -10,7 +10,7 @@ export function Highlights({ hotels }: HighlightsProps) {
   return (
     <Main id="destaques">
       <div className="container">
-        <h1 className="text-reveal">Hoteis e pousadas em destaque</h1>
+        <h2 className="text-reveal">Hoteis e pousadas em destaque</h2>
         <HotelsContainer>
           {hotels.map((hotel) => (
             <HotelCard key={hotel.id} hotel={hotel} className="card-reveal" />

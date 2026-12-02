@@ -10,7 +10,7 @@ interface HotelCardProps {
 }
 
 const DEFAULT_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
+  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=75'
 
 function resolvePhotoUrl(hotel: Hotel): string {
   const imagesObj = hotel as unknown as { images?: string[] }
@@ -59,6 +59,8 @@ export function HotelCard({ hotel, hasDiscount, className }: HotelCardProps) {
             src={mainPhoto}
             alt={hotel.name}
             className="card-img-top parallax-img"
+            loading="lazy"
+            decoding="async"
             onError={(e) => {
               e.currentTarget.src = DEFAULT_FALLBACK_IMAGE
             }}
@@ -93,7 +95,7 @@ export function HotelCard({ hotel, hasDiscount, className }: HotelCardProps) {
         </div>
 
         <div className="cardBody">
-          <h5 className="text-reveal">{hotel.name}</h5>
+          <h3 className="text-reveal">{hotel.name}</h3>
           {locationText ? <p className="location text-reveal">{locationText}</p> : null}
           {hotel.description ? (
             <p className="description text-reveal">{hotel.description}</p>

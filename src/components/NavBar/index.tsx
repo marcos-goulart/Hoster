@@ -54,7 +54,13 @@ export function Navbar() {
             Hoster
           </BrandLink>
 
-          <button type="button" className="menu-toggle" onClick={handleToggleMenu}>
+          <button
+            type="button"
+            className="menu-toggle"
+            onClick={handleToggleMenu}
+            aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+            aria-expanded={menuOpen}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="1.5em"
@@ -62,6 +68,7 @@ export function Navbar() {
               fill="currentColor"
               className="bi bi-list"
               viewBox="0 0 16 16"
+              aria-hidden="true"
             >
               <path
                 fillRule="evenodd"

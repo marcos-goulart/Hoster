@@ -6,9 +6,11 @@ export function Banner() {
     <Main className="background-banner">
       <div className="banner-bg-wrapper">
         <img
-          src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1920&q=80"
+          src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
           alt="Banner principal"
           className="parallax-img"
+          fetchPriority="high"
+          decoding="async"
         />
       </div>
 

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /pagamento
+Disallow: /minhas-viagens
+Disallow: /admin

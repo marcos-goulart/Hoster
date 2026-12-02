@@ -155,7 +155,7 @@ export function Carousel() {
     <Main>
       <div className="container">
         <div className="title">
-          <h1>Conheca nossos quartos aconchegantes</h1>
+          <h2>Conheca nossos quartos aconchegantes</h2>
         </div>
 
         <div
@@ -191,7 +191,13 @@ export function Carousel() {
                             : 'transform 700ms cubic-bezier(0.22,1,0.36,1)',
                       }}
                     >
-                      <img src={img} alt="Quarto do hotel" draggable={false} />
+                      <img
+                        src={img}
+                        alt="Quarto do hotel"
+                        draggable={false}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </div>
                   </div>
                 )
@@ -208,16 +214,34 @@ export function Carousel() {
 
           <div
             className="navArea left"
+            role="button"
+            tabIndex={0}
+            aria-label="Slide anterior"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => moveSlide(-1)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                moveSlide(-1)
+              }
+            }}
           >
             {'<'}
           </div>
 
           <div
             className="navArea right"
+            role="button"
+            tabIndex={0}
+            aria-label="Próximo slide"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => moveSlide(1)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                moveSlide(1)
+              }
+            }}
           >
             {'>'}
           </div>
@@ -227,6 +251,7 @@ export function Carousel() {
               <button
                 key={i}
                 type="button"
+                aria-label={`Ir para o slide ${i + 1}`}
                 className={currentIndicator === i ? 'active' : ''}
                 onClick={() => {
                   if (navigationLockedRef.current || width === 0) return

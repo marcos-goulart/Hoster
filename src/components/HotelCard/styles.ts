@@ -123,6 +123,7 @@ export const Div = styled.div<{ $isPromotion?: boolean }>`
       padding: 1.5rem !important;
       flex: 1 1 auto;
 
+      h3,
       h5 {
         margin-bottom: 0.3rem !important;
         font-family: ${(props) => props.theme.fontFamily.heading};

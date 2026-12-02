@@ -67,22 +67,22 @@ function mapAmenityToServiceKey(amenity: string): string {
 
 function resolveImageUrl(imagePath?: string): string {
   if (!imagePath) {
-    return 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
+    return 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=75'
   }
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
     return imagePath
   }
   const mockImageMap: Record<string, string> = {
     'hotel-1.jpg':
-      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=75',
     'hotel-2.jpg':
-      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=700&q=75',
     'hotel-3.jpg':
-      'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=700&q=75',
   }
   return (
     mockImageMap[imagePath] ||
-    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
+    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=75'
   )
 }
 

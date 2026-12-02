@@ -8,7 +8,7 @@ export function Differentials() {
     <Main id="diferenciais">
       <div className="container">
         <div className="title">
-          <h1 className="text-reveal">Vejam alguns dos nossos diferenciais</h1>
+          <h2 className="text-reveal">Vejam alguns dos nossos diferenciais</h2>
         </div>
         <div className="row">
           <div className="inRow">
@@ -16,7 +16,13 @@ export function Differentials() {
               <div className="beforeCard card-reveal">
                 <div className="card">
                   <div className="imgWrapper">
-                    <img src={camera} alt="Camera" className="parallax-img" />
+                    <img
+                      src={camera}
+                      alt="Camera"
+                      className="parallax-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div className="cardBody">
                     <div className="text-reveal">Camera de Seguranca</div>
@@ -34,7 +40,13 @@ export function Differentials() {
               <div className="beforeCard card-reveal">
                 <div className="card">
                   <div className="imgWrapper">
-                    <img src={campo} alt="Campo de futebol" className="parallax-img" />
+                    <img
+                      src={campo}
+                      alt="Campo de futebol"
+                      className="parallax-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div className="cardBody">
                     <div className="text-reveal">Campo de futebol</div>
@@ -50,7 +62,13 @@ export function Differentials() {
               <div className="beforeCard card-reveal">
                 <div className="card">
                   <div className="imgWrapper">
-                    <img src={piscina} alt="Piscina de natacao" className="parallax-img" />
+                    <img
+                      src={piscina}
+                      alt="Piscina de natacao"
+                      className="parallax-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div className="cardBody">
                     <div className="text-reveal">Piscina de natacao</div>

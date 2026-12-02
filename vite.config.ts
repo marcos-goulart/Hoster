@@ -9,6 +9,18 @@ export default defineConfig({
     open: true,
   },
 
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          firebase: ['firebase/app', 'firebase/auth'],
+          gsap: ['gsap', 'gsap/ScrollTrigger', '@gsap/react'],
+          'react-router-dom': ['react-router-dom'],
+        },
+      },
+    },
+  },
+
   test: {
     environment: 'jsdom',
     globals: true,

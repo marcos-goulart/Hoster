@@ -39,7 +39,7 @@ describe('Navbar', () => {
       </AppThemeProvider>,
     )
 
-    const menuButton = screen.getByRole('button', { name: '' })
+    const menuButton = screen.getByRole('button', { name: /menu de navegação/i })
     const menu = document.querySelector('.navbar-collapse')
 
     expect(menu).not.toBeVisible()

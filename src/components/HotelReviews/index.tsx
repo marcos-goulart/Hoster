@@ -68,7 +68,11 @@ export function HotelReviews({ reviews }: HotelReviewsProps) {
                     </div>
                   </div>
 
-                  <div className="stars" aria-label={`Avaliação: ${review.rating} de 5 estrelas`}>
+                  <div
+                    className="stars"
+                    role="img"
+                    aria-label={`Avaliação: ${review.rating} de 5 estrelas`}
+                  >
                     {Array.from({ length: review.rating }).map((_, starIdx) => (
                       <FaStar key={`star-${review.id}-${starIdx}`} />
                     ))}

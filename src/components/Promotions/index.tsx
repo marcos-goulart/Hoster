@@ -11,7 +11,7 @@ export function Promotions({ hotels }: PromotionsProps) {
     <Main id="promocoes">
       <div className="container">
         <div className="title">
-          <h1 className="text-reveal">Nossos hoteis e pousadas em promocões</h1>
+          <h2 className="text-reveal">Nossos hoteis e pousadas em promocões</h2>
         </div>
         <PromotionsContainer>
           {hotels.map((hotel) => (

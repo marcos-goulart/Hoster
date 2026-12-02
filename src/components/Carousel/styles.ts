@@ -22,7 +22,8 @@ export const Main = styled.main`
   .title {
     margin-bottom: 2.5rem;
 
-    h1 {
+    h1,
+    h2 {
       text-align: center;
       font-family: ${(props) => props.theme.fontFamily.heading};
       font-weight: ${(props) => props.theme.fontWeight.semibold};

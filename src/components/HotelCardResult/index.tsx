@@ -4,6 +4,7 @@ import type { Hotel } from '../../interfaces/Hotel'
 import { serviceIcons, serviceLabels } from '../../constants/services'
 import { getRatingColor } from './searchUtils'
 import { useFavorites } from '../../hooks/useFavorites'
+import { prefetchReservationPage } from '../../utils/prefetchRoutes'
 import { ResultCard, ServiceItem } from './styles'
 
 interface HotelCardResultProps {
@@ -122,11 +123,15 @@ export function HotelCardResult({ hotel, nights }: HotelCardResultProps) {
       $isPromotion={rating10 >= 8.5}
       $ratingColor={getRatingColor(rating10)}
       aria-label={`Ver disponibilidade de ${hotel.name}`}
+      onMouseEnter={prefetchReservationPage}
+      onFocus={prefetchReservationPage}
     >
       <div className="imageArea">
         <img
           src={mainPhoto}
           alt={hotel.name}
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             e.currentTarget.src = DEFAULT_FALLBACK_IMAGE
           }}

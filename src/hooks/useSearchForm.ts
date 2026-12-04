@@ -38,14 +38,24 @@ export function useSearchForm() {
   const { triggerLoading } = usePageLoading()
 
   useEffect(() => {
-    let isMounted = true
-    async function loadSuggestions() {
-      const suggestionList = await getSearchSuggestions(localizacao)
-      if (isMounted) setSuggestions(suggestionList)
-    }
-    void loadSuggestions()
+    const controller = new AbortController()
+
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const suggestionList = await getSearchSuggestions(localizacao, controller.signal)
+          if (!controller.signal.aborted) {
+            setSuggestions(suggestionList)
+          }
+        } catch {
+          // Requisição cancelada pelo debounce/unmount
+        }
+      })()
+    }, 300)
+
     return () => {
-      isMounted = false
+      window.clearTimeout(timer)
+      controller.abort()
     }
   }, [localizacao])
 

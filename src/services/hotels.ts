@@ -241,38 +241,88 @@ function filterHotelsLocally(hotels: Hotel[], criteria: HotelSearchCriteria): Ho
   })
 }
 
-export async function getHotels(): Promise<Hotel[]> {
-  try {
-    const { data } = await api.get('/hotels')
-    const hotelList = extractHotelsFromResponse(data)
+const CACHE_TTL_MS = 60_000
+const responseCache = new Map<string, { data: unknown; expiresAt: number }>()
+const inFlightRequests = new Map<string, Promise<unknown>>()
 
-    if (hotelList.length > 0) {
-      return hotelList.map(mapApiHotelToFrontend)
-    }
+export function clearHotelsCache(): void {
+  responseCache.clear()
+  inFlightRequests.clear()
+}
 
-    return fallbackHotels
-  } catch (error) {
-    console.warn('⚠️ Falha ao conectar com a API de hotéis. Utilizando dados fallback.', error)
-    return fallbackHotels
+function getCachedValue<T>(key: string): T | undefined {
+  const entry = responseCache.get(key)
+  if (!entry) return undefined
+  if (Date.now() > entry.expiresAt) {
+    responseCache.delete(key)
+    return undefined
   }
+  return entry.data as T
+}
+
+async function fetchWithCacheAndDedup<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const cached = getCachedValue<T>(key)
+  if (cached !== undefined) {
+    return cached
+  }
+
+  const existingInFlight = inFlightRequests.get(key)
+  if (existingInFlight) {
+    return existingInFlight as Promise<T>
+  }
+
+  const requestPromise = fetcher()
+    .then((result) => {
+      responseCache.set(key, {
+        data: result,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+      })
+      return result
+    })
+    .finally(() => {
+      inFlightRequests.delete(key)
+    })
+
+  inFlightRequests.set(key, requestPromise)
+  return requestPromise
+}
+
+export async function getHotels(): Promise<Hotel[]> {
+  return fetchWithCacheAndDedup('hotels:all', async () => {
+    try {
+      const { data } = await api.get('/hotels')
+      const hotelList = extractHotelsFromResponse(data)
+
+      if (hotelList.length > 0) {
+        return hotelList.map(mapApiHotelToFrontend)
+      }
+
+      return fallbackHotels
+    } catch (error) {
+      console.warn('⚠️ Falha ao conectar com a API de hotéis. Utilizando dados fallback.', error)
+      return fallbackHotels
+    }
+  })
 }
 
 export async function getHotelById(hotelId: string): Promise<Hotel | null> {
-  try {
-    const { data } = await api.get(`/hotels/${hotelId}`)
-    const apiHotel =
-      (data as { data?: { hotel?: ApiHotelResponse } & ApiHotelResponse })?.data?.hotel ||
-      (data as { data?: ApiHotelResponse })?.data
+  return fetchWithCacheAndDedup(`hotel:${hotelId}`, async () => {
+    try {
+      const { data } = await api.get(`/hotels/${hotelId}`)
+      const apiHotel =
+        (data as { data?: { hotel?: ApiHotelResponse } & ApiHotelResponse })?.data?.hotel ||
+        (data as { data?: ApiHotelResponse })?.data
 
-    if (apiHotel && apiHotel.id) {
-      return mapApiHotelToFrontend(apiHotel)
+      if (apiHotel && apiHotel.id) {
+        return mapApiHotelToFrontend(apiHotel)
+      }
+      return null
+    } catch (error) {
+      console.warn(`⚠️ Falha ao buscar detalhes do hotel ${hotelId}.`, error)
+      const hotels = await getHotels()
+      return hotels.find((hotel) => hotel.id === hotelId) ?? null
     }
-    return null
-  } catch (error) {
-    console.warn(`⚠️ Falha ao buscar detalhes do hotel ${hotelId}.`, error)
-    const hotels = await getHotels()
-    return hotels.find((hotel) => hotel.id === hotelId) ?? null
-  }
+  })
 }
 
 export async function getHotelsByCategory(category: HotelCategory): Promise<Hotel[]> {
@@ -290,32 +340,36 @@ export function isHotelCategory(category: string | undefined): category is Hotel
 }
 
 export async function searchHotels(criteria: HotelSearchCriteria): Promise<Hotel[]> {
-  try {
-    const params: Record<string, string | number | undefined> = {}
+  const params: Record<string, string | number | undefined> = {}
 
-    if (criteria.localizacao) {
-      params.city = criteria.localizacao
-    }
-
-    const checkIn = criteria.checkIn || criteria.entrada
-    const checkOut = criteria.checkOut || criteria.saida
-
-    if (checkIn) {
-      params.checkIn = checkIn
-    }
-    if (checkOut) {
-      params.checkOut = checkOut
-    }
-
-    const { data } = await api.get('/hotels', { params })
-    const hotelList = extractHotelsFromResponse(data)
-
-    if (hotelList.length > 0) {
-      return hotelList.map(mapApiHotelToFrontend)
-    }
-  } catch (error) {
-    console.warn('⚠️ Falha na busca de hotéis na API. Utilizando busca local.', error)
+  if (criteria.localizacao) {
+    params.city = criteria.localizacao
   }
 
-  return filterHotelsLocally(fallbackHotels, criteria)
+  const checkIn = criteria.checkIn || criteria.entrada
+  const checkOut = criteria.checkOut || criteria.saida
+
+  if (checkIn) {
+    params.checkIn = checkIn
+  }
+  if (checkOut) {
+    params.checkOut = checkOut
+  }
+
+  const cacheKey = `hotels:search:${JSON.stringify(params)}`
+
+  return fetchWithCacheAndDedup(cacheKey, async () => {
+    try {
+      const { data } = await api.get('/hotels', { params })
+      const hotelList = extractHotelsFromResponse(data)
+
+      if (hotelList.length > 0) {
+        return hotelList.map(mapApiHotelToFrontend)
+      }
+    } catch (error) {
+      console.warn('⚠️ Falha na busca de hotéis na API. Utilizando busca local.', error)
+    }
+
+    return filterHotelsLocally(fallbackHotels, criteria)
+  })
 }

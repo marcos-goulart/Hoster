@@ -1,6 +1,7 @@
 import { FaHeart, FaRegHeart } from 'react-icons/fa'
 import type { Hotel } from '../../interfaces/Hotel'
 import { useFavorites } from '../../hooks/useFavorites'
+import { prefetchReservationPage } from '../../utils/prefetchRoutes'
 import { CardLink, Div } from './styles'
 
 interface HotelCardProps {
@@ -53,7 +54,13 @@ export function HotelCard({ hotel, hasDiscount, className }: HotelCardProps) {
 
   return (
     <Div $isPromotion={isPromotion} className={className}>
-      <CardLink className="card" to={`/pre-reserva/${hotel.id}`} state={{ hotel }}>
+      <CardLink
+        className="card"
+        to={`/pre-reserva/${hotel.id}`}
+        state={{ hotel }}
+        onMouseEnter={prefetchReservationPage}
+        onFocus={prefetchReservationPage}
+      >
         <div className="imgDiv">
           <img
             src={mainPhoto}

@@ -40,23 +40,14 @@ export function useCustomScrollbar() {
     const updateThumbPosition = () => {
       if (!thumbRef.current) return
 
-      const currentScrollable = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        0,
-      )
-
-      if (Math.abs(currentScrollable - cachedScrollableHeight) > 1) {
-        updateDimensions()
-      }
-
       if (cachedScrollableHeight <= 0 || cachedMaxMove <= 0) {
-        gsap.set(thumbRef.current, { y: 0 })
+        gsap.set(thumbRef.current, { y: 0, force3D: true })
         return
       }
 
       const currentScroll = window.scrollY
       const progress = Math.min(Math.max(currentScroll / cachedScrollableHeight, 0), 1)
-      gsap.set(thumbRef.current, { y: progress * cachedMaxMove })
+      gsap.set(thumbRef.current, { y: progress * cachedMaxMove, force3D: true })
     }
 
     const handleScroll = () => {

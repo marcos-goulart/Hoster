@@ -23,6 +23,7 @@ export function useHomeAnimations(containerRef: RefObject<HTMLDivElement | null>
             y: 0,
             duration: 0.8,
             ease: 'power3.out',
+            force3D: true,
             scrollTrigger: {
               trigger: card,
               start: 'top 70%',
@@ -47,6 +48,7 @@ export function useHomeAnimations(containerRef: RefObject<HTMLDivElement | null>
             duration: 0.8,
             delay: 0.15, // Surgimento ligeiramente atrasado em relação à div
             ease: 'power3.out',
+            force3D: true,
             scrollTrigger: {
               trigger: el,
               start: 'top 95%',
@@ -72,6 +74,7 @@ export function useHomeAnimations(containerRef: RefObject<HTMLDivElement | null>
             duration: 0.5,
             stagger: 0.12,
             ease: 'back.out(1.5)',
+            force3D: true,
             scrollTrigger: {
               trigger: container,
               start: 'top 70%',
@@ -90,6 +93,7 @@ export function useHomeAnimations(containerRef: RefObject<HTMLDivElement | null>
           {
             yPercent: 6,
             ease: 'none',
+            force3D: true,
             scrollTrigger: {
               trigger: img.parentElement || img,
               start: 'top top',

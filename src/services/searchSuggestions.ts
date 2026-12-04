@@ -1,3 +1,4 @@
+import axios from 'axios'
 import type { SearchSuggestion } from '../interfaces/SearchSuggestion'
 import { fallbackSearchSuggestions } from '../mocks/searchSuggestions'
 import api from './api'
@@ -9,10 +10,14 @@ function normalizeValue(value: string) {
     .toLowerCase()
 }
 
-export async function getSearchSuggestions(query = ''): Promise<SearchSuggestion[]> {
+export async function getSearchSuggestions(
+  query = '',
+  signal?: AbortSignal,
+): Promise<SearchSuggestion[]> {
   try {
     const { data } = await api.get<SearchSuggestion[]>('/searchSuggestions', {
       params: { q: query },
+      signal,
     })
 
     if (!Array.isArray(data)) {
@@ -20,7 +25,11 @@ export async function getSearchSuggestions(query = ''): Promise<SearchSuggestion
     }
 
     return data
-  } catch {
+  } catch (error) {
+    if (axios.isCancel(error) || (error as { name?: string })?.name === 'AbortError') {
+      throw error
+    }
+
     // Caso haja instabilidade na rede, utiliza o fallback local sem quebrar a UI
     const normalizedQuery = normalizeValue(query.trim())
 

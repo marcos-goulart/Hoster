@@ -1,7 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import { Banner } from '../../components/Banner'
 import { Carousel } from '../../components/Carousel'
@@ -32,8 +30,8 @@ export default function Main() {
     return Boolean((location.state as { openAuthModal?: boolean } | null)?.openAuthModal)
   })
 
-  // Hook de animação do GSAP
-  useHomeAnimations(containerRef)
+  // Hook de animação do GSAP (inclui re-registro quando os hotéis carregam)
+  useHomeAnimations(containerRef, hotels.length)
 
   useEffect(() => {
     if ((location.state as { openAuthModal?: boolean } | null)?.openAuthModal) {
@@ -68,19 +66,6 @@ export default function Main() {
       if (isMounted) {
         setHotels(hotelData)
         setIsLoading(false)
-
-        // Força a atualização do GSAP após o React renderizar os novos elementos no DOM
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            ScrollTrigger.refresh()
-            // Zera qualquer estagnação visual dos novos elementos injetados
-            gsap.fromTo(
-              '.card-reveal',
-              { opacity: 0, y: 30 },
-              { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, overwrite: 'auto' },
-            )
-          }, 100)
-        })
       }
     }
 

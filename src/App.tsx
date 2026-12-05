@@ -8,8 +8,10 @@ import { AppThemeProvider } from './styles/themeProvider'
 import { GlobalStyle } from './styles/global'
 import { Normalize } from 'styled-normalize'
 import { AuthProvider } from './context/AuthContext'
+import { FavoritesProvider } from './context/FavoritesContext'
 import { PageLoadingProvider } from './context/PageLoadingProvider'
 import { PageLoadingOverlay } from './components/PageLoadingOverlay'
+import { ScrollManager } from './components/ScrollManager'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { useAuth } from './hooks/useAuth'
 import { CustomScrollbar } from './components/CustomScrollBar/CustomScrollbar'
@@ -19,6 +21,9 @@ function AppShell() {
 
   useEffect(() => {
     if (authLoading) return
+
+    ;(window as unknown as { __hosterAppReady?: boolean }).__hosterAppReady = true
+    window.dispatchEvent(new CustomEvent('hoster:app-ready'))
 
     const loader = document.getElementById('initial-loader')
     if (!loader) return
@@ -37,6 +42,7 @@ function AppShell() {
     <AppThemeProvider>
       <CustomScrollbar />
       <Toaster position="top-right" richColors closeButton />
+      <ScrollManager />
       <AppRoutes />
       <PageLoadingOverlay />
       <GlobalStyle />
@@ -52,7 +58,9 @@ export default function App() {
     <Router>
       <PageLoadingProvider>
         <AuthProvider>
-          <AppShell />
+          <FavoritesProvider>
+            <AppShell />
+          </FavoritesProvider>
         </AuthProvider>
       </PageLoadingProvider>
     </Router>

@@ -20,6 +20,8 @@ export function Differentials() {
                       src={camera}
                       alt="Camera"
                       className="parallax-img"
+                      width={400}
+                      height={260}
                       loading="lazy"
                       decoding="async"
                     />
@@ -44,6 +46,8 @@ export function Differentials() {
                       src={campo}
                       alt="Campo de futebol"
                       className="parallax-img"
+                      width={400}
+                      height={260}
                       loading="lazy"
                       decoding="async"
                     />
@@ -66,6 +70,8 @@ export function Differentials() {
                       src={piscina}
                       alt="Piscina de natacao"
                       className="parallax-img"
+                      width={400}
+                      height={260}
                       loading="lazy"
                       decoding="async"
                     />

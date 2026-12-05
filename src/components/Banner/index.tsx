@@ -1,14 +1,23 @@
+import { optimizeImageUrl } from '../../utils/imageUtils'
 import { SearchForm } from './SearchForm'
 import { Main } from './styles'
+
+const BANNER_IMAGE_URL = optimizeImageUrl(
+  'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
+  1200,
+  80,
+)
 
 export function Banner() {
   return (
     <Main className="background-banner">
       <div className="banner-bg-wrapper">
         <img
-          src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+          src={BANNER_IMAGE_URL}
           alt="Banner principal"
           className="parallax-img"
+          width={1200}
+          height={600}
           fetchPriority="high"
           decoding="async"
         />

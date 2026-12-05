@@ -9,12 +9,23 @@ import type { Hotel } from '../../interfaces/Hotel'
 import type { HotelDetail } from '../../interfaces/Reservation'
 
 // Mock de autenticação para testes
+let mockAuthState: {
+  isLogged: boolean
+  user: {
+    uid?: string
+    displayName?: string | null
+    email?: string | null
+    phoneNumber?: string | null
+  } | null
+  logout: ReturnType<typeof vi.fn>
+} = {
+  isLogged: false,
+  user: null,
+  logout: vi.fn(),
+}
+
 vi.mock('../../hooks/useAuth', () => ({
-  useAuth: () => ({
-    isLogged: false,
-    user: null,
-    logout: vi.fn(),
-  }),
+  useAuth: () => mockAuthState,
 }))
 
 // Mock de favoritos
@@ -110,6 +121,11 @@ describe('ReservationPage - Testes de Integração e UI', () => {
     vi.restoreAllMocks()
     mockToggleFavorite.mockClear()
     window.scrollTo = vi.fn()
+    mockAuthState = {
+      isLogged: false,
+      user: null,
+      logout: vi.fn(),
+    }
 
     vi.spyOn(hotelService, 'getHotelById').mockResolvedValue(mockHotelDetail as unknown as Hotel)
     vi.spyOn(api, 'post').mockResolvedValue({
@@ -243,7 +259,21 @@ describe('ReservationPage - Testes de Integração e UI', () => {
     fireEvent.click(prevBtn)
     expect(screen.getByTestId('lightbox-counter')).toHaveTextContent('1 / 3')
 
-    // Fecha o modal pelo botão fechar
+    // Navega por gesto de swipe horizontal (esquerda -> próxima foto)
+    fireEvent.touchStart(dialog, { touches: [{ clientX: 250 }] })
+    fireEvent.touchEnd(dialog, { changedTouches: [{ clientX: 150 }] })
+    expect(screen.getByTestId('lightbox-counter')).toHaveTextContent('2 / 3')
+
+    // Clicar diretamente na imagem não deve fechar o lightbox
+    fireEvent.click(screen.getByTestId('lightbox-current-image'))
+    expect(screen.getByRole('dialog', { name: /visualizador de fotos/i })).toBeInTheDocument()
+
+    // Fecha o modal clicando no fundo escuro
+    fireEvent.click(dialog)
+    expect(screen.queryByRole('dialog', { name: /visualizador de fotos/i })).not.toBeInTheDocument()
+
+    // Reabre e fecha pelo botão fechar
+    fireEvent.click(firstPhoto)
     const closeBtn = screen.getByTestId('lightbox-close')
     fireEvent.click(closeBtn)
 
@@ -256,9 +286,13 @@ describe('ReservationPage - Testes de Integração e UI', () => {
     expect(await screen.findByTestId('hotel-title')).toBeInTheDocument()
 
     // Preenche os campos obrigatórios do formulário
+    const inputFullName = screen.getByTestId('input-fullname')
+    const inputEmail = screen.getByTestId('input-email')
     const inputDocument = screen.getByTestId('input-document')
     const inputPhone = screen.getByTestId('input-phone')
 
+    fireEvent.change(inputFullName, { target: { value: 'Ana Souza' } })
+    fireEvent.change(inputEmail, { target: { value: 'ana@hoster.com' } })
     fireEvent.change(inputDocument, { target: { value: '12345678900' } })
     fireEvent.change(inputPhone, { target: { value: '11988887777' } })
 
@@ -268,6 +302,39 @@ describe('ReservationPage - Testes de Integração e UI', () => {
 
     // Redireciona imediatamente para a tela de pagamento
     expect(await screen.findByTestId('payment-page-screen')).toBeInTheDocument()
+  })
+
+  it('deve inicializar todos os campos do hóspede vazios quando não houver usuário logado', async () => {
+    renderReservationPage()
+
+    expect(await screen.findByTestId('hotel-title')).toBeInTheDocument()
+
+    expect(screen.getByTestId('input-fullname')).toHaveValue('')
+    expect(screen.getByTestId('input-email')).toHaveValue('')
+    expect(screen.getByTestId('input-document')).toHaveValue('')
+    expect(screen.getByTestId('input-phone')).toHaveValue('')
+  })
+
+  it('deve preencher nome e e-mail reais da conta autenticada e manter CPF/telefone vazios se ausentes', async () => {
+    mockAuthState = {
+      isLogged: true,
+      user: {
+        uid: 'user-123',
+        displayName: 'Ana Souza',
+        email: 'ana@hoster.com',
+        phoneNumber: null,
+      },
+      logout: vi.fn(),
+    }
+
+    renderReservationPage()
+
+    expect(await screen.findByTestId('hotel-title')).toBeInTheDocument()
+
+    expect(screen.getByTestId('input-fullname')).toHaveValue('Ana Souza')
+    expect(screen.getByTestId('input-email')).toHaveValue('ana@hoster.com')
+    expect(screen.getByTestId('input-document')).toHaveValue('')
+    expect(screen.getByTestId('input-phone')).toHaveValue('')
   })
 
   it('deve permitir alterar datas, período e hóspedes via botão Alterar e recalcular valores em tempo real', async () => {

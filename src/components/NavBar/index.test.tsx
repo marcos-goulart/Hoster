@@ -49,6 +49,12 @@ describe('Navbar', () => {
 
     fireEvent.click(menuButton)
     expect(menu).not.toBeVisible()
+
+    // Reabre e fecha ao clicar fora da navbar
+    fireEvent.click(menuButton)
+    expect(menu).toBeVisible()
+    fireEvent.mouseDown(document.body)
+    expect(menu).not.toBeVisible()
   })
 
   it('deve direcionar para a Home (/) ao clicar no logo Hoster', () => {

@@ -17,6 +17,7 @@ export function GuestFormFields({ form, isSubmitting, onChangeField }: GuestForm
           id="guest-full-name"
           type="text"
           required
+          placeholder="Nome completo"
           value={form.fullName}
           onChange={(e) => onChangeField('fullName', e.target.value)}
           disabled={isSubmitting}
@@ -30,6 +31,7 @@ export function GuestFormFields({ form, isSubmitting, onChangeField }: GuestForm
           id="guest-email"
           type="email"
           required
+          placeholder="seu@email.com"
           value={form.email}
           onChange={(e) => onChangeField('email', e.target.value)}
           disabled={isSubmitting}

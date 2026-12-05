@@ -1,6 +1,7 @@
 import { FaHeart, FaRegHeart } from 'react-icons/fa'
 import type { Hotel } from '../../interfaces/Hotel'
 import { useFavorites } from '../../hooks/useFavorites'
+import { optimizeImageUrl } from '../../utils/imageUtils'
 import { prefetchReservationPage } from '../../utils/prefetchRoutes'
 import { CardLink, Div } from './styles'
 
@@ -31,8 +32,8 @@ function resolvePhotoUrl(hotel: Hotel): string {
 }
 
 export function HotelCard({ hotel, hasDiscount, className }: HotelCardProps) {
-  const { favorites, toggleFavorite } = useFavorites()
-  const isFavorite = favorites.some((fav) => fav.id === hotel.id)
+  const { favoriteIds, toggleFavorite } = useFavorites()
+  const isFavorite = favoriteIds.has(hotel.id)
 
   const price = hotel.price ?? 0
   const isPromotion =
@@ -43,7 +44,7 @@ export function HotelCard({ hotel, hasDiscount, className }: HotelCardProps) {
     hotel.discountPrice < price
   const displayPrice = hotel.discountPrice ?? price
 
-  const mainPhoto = resolvePhotoUrl(hotel)
+  const mainPhoto = optimizeImageUrl(resolvePhotoUrl(hotel), 600, 75)
   const locationText = hotel.city && hotel.state ? `${hotel.city}/${hotel.state}` : ''
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
@@ -66,6 +67,8 @@ export function HotelCard({ hotel, hasDiscount, className }: HotelCardProps) {
             src={mainPhoto}
             alt={hotel.name}
             className="card-img-top parallax-img"
+            width={600}
+            height={338}
             loading="lazy"
             decoding="async"
             onError={(e) => {

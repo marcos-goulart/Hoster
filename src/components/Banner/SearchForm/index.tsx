@@ -48,14 +48,24 @@ export function SearchForm() {
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    let isMounted = true
-    async function loadSuggestions() {
-      const suggestionList = await getSearchSuggestions(localizacao)
-      if (isMounted) setSuggestions(suggestionList)
-    }
-    void loadSuggestions()
+    const controller = new AbortController()
+
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const suggestionList = await getSearchSuggestions(localizacao, controller.signal)
+          if (!controller.signal.aborted) {
+            setSuggestions(suggestionList)
+          }
+        } catch {
+          // Descarta respostas canceladas pelo debounce/unmount
+        }
+      })()
+    }, 300)
+
     return () => {
-      isMounted = false
+      window.clearTimeout(timer)
+      controller.abort()
     }
   }, [localizacao])
 
@@ -137,8 +147,9 @@ export function SearchForm() {
         </div>
 
         <div className="field dateField">
-          <label>Datas</label>
+          <label htmlFor="search-dates-btn">Datas</label>
           <button
+            id="search-dates-btn"
             type="button"
             className="fieldButton"
             onClick={() => setActivePanel((prev) => (prev === 'dates' ? null : 'dates'))}

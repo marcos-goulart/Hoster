@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   FaBell,
   FaRegBell,
@@ -53,6 +53,13 @@ export function NotificationBell({ onCloseMobileMenu }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+  const location = useLocation()
+  const [prevPathname, setPrevPathname] = useState(location.pathname)
+
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname)
+    setIsOpen(false)
+  }
 
   const {
     notifications,

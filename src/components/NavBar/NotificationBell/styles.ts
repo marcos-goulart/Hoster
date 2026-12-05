@@ -83,10 +83,15 @@ export const PopoverContainer = styled.div`
   animation: fadeInDown 0.18s ease-out;
 
   @media (max-width: 768px) {
-    right: 50%;
-    transform: translateX(50%);
-    width: 340px;
-    max-width: calc(100vw - 2rem);
+    position: fixed;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 400px;
+    margin: 0 auto;
+    transform: none;
+    z-index: 1200;
   }
 
   @keyframes fadeInDown {

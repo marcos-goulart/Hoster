@@ -31,6 +31,10 @@ export const Container = styled.div`
     }
   }
 
+  @media (max-width: 768px) {
+    margin-bottom: 0 !important;
+  }
+
   @media (min-width: ${(props) => props.theme.screenMedias.lg}) {
     width: 30%;
   }

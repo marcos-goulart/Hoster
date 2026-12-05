@@ -95,18 +95,7 @@ export const LeftContent = styled.div`
 
 export const RightContent = styled.div`
   min-width: 0;
-
-  &.sticky-checkout {
-    position: sticky;
-    top: 2rem;
-    z-index: 10;
-  }
-
-  @media (max-width: 1024px) {
-    &.sticky-checkout {
-      position: static;
-    }
-  }
+  align-self: start;
 `
 
 /* Card Base de Conteúdo */

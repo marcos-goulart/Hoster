@@ -25,6 +25,7 @@ export let lenisInstance: Lenis | null = null
 export const useSmoothScroll = () => {
   useEffect(() => {
     const lenis = new Lenis({
+      autoRaf: false,
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       touchMultiplier: 2,
@@ -40,7 +41,7 @@ export const useSmoothScroll = () => {
     }
 
     gsap.ticker.add(updateRaf)
-    gsap.ticker.lagSmoothing(500, 33)
+    gsap.ticker.lagSmoothing(0)
 
     return () => {
       lenis.destroy()

@@ -48,7 +48,7 @@ export const Main = styled.main`
     position: relative;
     overflow: hidden;
     border-radius: 24px;
-    background: black;
+    background: #f9f8f6;
   }
 
   .carouselViewport {
@@ -59,41 +59,27 @@ export const Main = styled.main`
 
   .carouselTrack {
     display: flex;
+    width: 100%;
     height: 100%;
-    transform: translateZ(0);
     will-change: transform;
     position: relative;
     z-index: 1;
   }
 
   .carouselItem {
-    flex-shrink: 0;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .carouselItem .imageMotion {
+    flex: 0 0 100%;
     width: 100%;
     height: 100%;
-    will-change: transform;
+    overflow: hidden;
   }
 
   .carouselItem img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     display: block;
-    will-change: transform;
     pointer-events: none;
-    transform: scale(1.02);
-  }
-
-  .carouselItem.active img {
-    animation: slowZoom 5.5s ease-out forwards;
-  }
-
-  .carouselItem:not(.active) img {
-    animation: none;
   }
 
   .gestureLayer {

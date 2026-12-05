@@ -18,9 +18,8 @@ export const NavContainer = styled.nav<ContainerProps>`
   justify-content: space-between;
   padding: 1rem 0;
   z-index: 9999;
-  background-color: rgba(250, 250, 247, 0.95) !important;
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid ${(props) => props.theme.colors.borderColor};
+  background-color: #f9f8f6 !important;
+  border-bottom: 1px solid rgba(44, 30, 22, 0.08);
 
   .container {
     display: flex;
@@ -44,6 +43,12 @@ export const NavContainer = styled.nav<ContainerProps>`
       text-decoration: none;
       white-space: nowrap;
       letter-spacing: 1px;
+    }
+
+    .nav-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .menu-toggle {
@@ -170,6 +175,7 @@ export const NavContainer = styled.nav<ContainerProps>`
     .container {
       max-width: 1320px;
 
+      .nav-right-controls,
       .menu-toggle {
         display: none;
       }

@@ -53,8 +53,7 @@ export const Div = styled.div<{ $isPromotion?: boolean }>`
 
       .priceBadge {
         color: ${(props) => props.theme.colors.white};
-        background: rgba(44, 30, 22, 0.9);
-        backdrop-filter: blur(4px);
+        background: rgba(44, 30, 22, 0.94);
         right: 1rem !important;
         bottom: 1rem !important;
         padding: 0.4rem 0.85rem !important;
@@ -87,8 +86,7 @@ export const Div = styled.div<{ $isPromotion?: boolean }>`
         top: 0.75rem !important;
         right: 0.75rem !important;
         z-index: 3 !important;
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(4px);
+        background: rgba(255, 255, 255, 0.94);
         border: none;
         border-radius: 50%;
         width: 2.25rem;

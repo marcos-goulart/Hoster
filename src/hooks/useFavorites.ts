@@ -1,34 +1,50 @@
-import { useState, useEffect } from 'react'
+import { useContext, useState, useEffect, useMemo } from 'react'
 import { userService } from '../services/userService'
 import { useAuth } from './useAuth'
 import { toast } from 'sonner'
 import type { Hotel } from '../interfaces/Hotel'
+import { FavoritesContext } from '../context/FavoritesContextInstance'
 
 export function useFavorites() {
+  const context = useContext(FavoritesContext)
   const { user } = useAuth()
-  const [favorites, setFavorites] = useState<Hotel[]>([])
-  const [loading, setLoading] = useState(false)
+  const [fallbackFavorites, setFallbackFavorites] = useState<Hotel[]>([])
+  const [fallbackLoading, setFallbackLoading] = useState(false)
 
   useEffect(() => {
+    if (context) return
     if (!user) {
-      setFavorites([])
+      setFallbackFavorites([])
       return
     }
 
-    async function loadFavorites() {
-      setLoading(true)
+    let active = true
+    async function load() {
+      setFallbackLoading(true)
       try {
         const data = await userService.getFavorites()
-        setFavorites(data)
+        if (active) setFallbackFavorites(data)
       } catch (error) {
         console.error('Erro ao carregar favoritos:', error)
       } finally {
-        setLoading(false)
+        if (active) setFallbackLoading(false)
       }
     }
 
-    loadFavorites()
-  }, [user])
+    void load()
+    return () => {
+      active = false
+    }
+  }, [context, user])
+
+  const fallbackFavoriteIds = useMemo(
+    () => new Set(fallbackFavorites.map((fav) => fav.id)),
+    [fallbackFavorites],
+  )
+
+  if (context) {
+    return context
+  }
 
   const toggleFavorite = async (hotel: Hotel) => {
     if (!user) {
@@ -36,26 +52,31 @@ export function useFavorites() {
       return
     }
 
-    const isFav = favorites.some((fav) => fav.id === hotel.id)
+    const isFav = fallbackFavoriteIds.has(hotel.id)
 
     if (isFav) {
-      setFavorites((prev) => prev.filter((fav) => fav.id !== hotel.id))
+      setFallbackFavorites((prev) => prev.filter((fav) => fav.id !== hotel.id))
       try {
         await userService.removeFavorite(hotel.id)
         toast.success('Removido dos favoritos.')
       } catch {
-        setFavorites((prev) => [...prev, hotel])
+        setFallbackFavorites((prev) => [...prev, hotel])
       }
     } else {
-      setFavorites((prev) => [...prev, hotel])
+      setFallbackFavorites((prev) => [...prev, hotel])
       try {
         await userService.addFavorite(hotel.id)
         toast.success('Salvo em seus favoritos!')
       } catch {
-        setFavorites((prev) => prev.filter((fav) => fav.id !== hotel.id))
+        setFallbackFavorites((prev) => prev.filter((fav) => fav.id !== hotel.id))
       }
     }
   }
 
-  return { favorites, loading, toggleFavorite }
+  return {
+    favorites: fallbackFavorites,
+    favoriteIds: fallbackFavoriteIds,
+    loading: fallbackLoading,
+    toggleFavorite,
+  }
 }

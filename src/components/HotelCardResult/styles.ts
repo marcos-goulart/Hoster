@@ -35,8 +35,7 @@ export const ResultCard = styled(Link)<{ $isPromotion: boolean; $ratingColor: st
       top: 0.75rem;
       right: 0.75rem;
       z-index: 3;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.94);
       border: none;
       border-radius: 50%;
       width: 2.25rem;

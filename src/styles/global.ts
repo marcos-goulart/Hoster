@@ -13,6 +13,19 @@ export const GlobalStyle = createGlobalStyle`
     -ms-overflow-style: none;
   }
 
+  html, body {
+    scroll-behavior: auto !important;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
   html, body, #root {
     line-height: 1.6;
     min-height: 100%;

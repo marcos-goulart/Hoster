@@ -19,6 +19,13 @@ export const LightboxOverlay = styled.div<{ $active: boolean }>`
     display: flex;
     align-items: center;
     justify-content: center;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
 
     img {
       max-width: 100%;

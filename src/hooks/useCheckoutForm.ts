@@ -1,5 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import type { BookingGuestData } from '../interfaces/Reservation'
+import { useAuth } from './useAuth'
+
+interface AuthUserProfile {
+  name?: string | null
+  displayName?: string | null
+  email?: string | null
+  cpf?: string | null
+  phone?: string | null
+  phoneNumber?: string | null
+}
 
 interface UseCheckoutFormOptions {
   nights: number
@@ -26,12 +36,37 @@ export function useCheckoutForm({
   onUpdateStayDetails,
   onSubmitBooking,
 }: UseCheckoutFormOptions) {
-  const [form, setForm] = useState<BookingGuestData>({
-    fullName: 'Marcos Goulart',
-    email: 'marcos@email.com',
-    document: '',
-    phone: '',
-  })
+  const { user } = useAuth()
+  const authUser = user as AuthUserProfile | null
+
+  const [form, setForm] = useState<BookingGuestData>(() => ({
+    fullName: authUser?.name || authUser?.displayName || '',
+    email: authUser?.email || '',
+    document: authUser?.cpf || '',
+    phone: authUser?.phone || authUser?.phoneNumber || '',
+  }))
+  const [dirtyFields, setDirtyFields] = useState<Partial<Record<keyof BookingGuestData, boolean>>>(
+    {},
+  )
+  const [prevUser, setPrevUser] = useState(user)
+
+  // Sincroniza quando o usuário autenticado carrega de forma assíncrona sem sobrescrever digitação manual
+  if (prevUser !== user) {
+    setPrevUser(user)
+    const nextUser = user as AuthUserProfile | null
+    setForm((prev) => ({
+      fullName:
+        !dirtyFields.fullName && !prev.fullName
+          ? nextUser?.name || nextUser?.displayName || ''
+          : prev.fullName,
+      email: !dirtyFields.email && !prev.email ? nextUser?.email || '' : prev.email,
+      document: !dirtyFields.document && !prev.document ? nextUser?.cpf || '' : prev.document,
+      phone:
+        !dirtyFields.phone && !prev.phone
+          ? nextUser?.phone || nextUser?.phoneNumber || ''
+          : prev.phone,
+    }))
+  }
 
   const [showEditStay, setShowEditStay] = useState(false)
   const [tempNights, setTempNights] = useState(nights)
@@ -75,6 +110,7 @@ export function useCheckoutForm({
   }
 
   const handleInputChange = (field: keyof BookingGuestData, value: string) => {
+    setDirtyFields((prev) => (prev[field] ? prev : { ...prev, [field]: true }))
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 

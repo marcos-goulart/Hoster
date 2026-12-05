@@ -4,6 +4,7 @@ import type { Hotel } from '../../interfaces/Hotel'
 import { serviceIcons, serviceLabels } from '../../constants/services'
 import { getRatingColor } from './searchUtils'
 import { useFavorites } from '../../hooks/useFavorites'
+import { optimizeImageUrl } from '../../utils/imageUtils'
 import { prefetchReservationPage } from '../../utils/prefetchRoutes'
 import { ResultCard, ServiceItem } from './styles'
 
@@ -128,8 +129,10 @@ export function HotelCardResult({ hotel, nights }: HotelCardResultProps) {
     >
       <div className="imageArea">
         <img
-          src={mainPhoto}
+          src={optimizeImageUrl(mainPhoto, 600, 75)}
           alt={hotel.name}
+          width={600}
+          height={400}
           loading="lazy"
           decoding="async"
           onError={(e) => {

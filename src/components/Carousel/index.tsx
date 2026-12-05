@@ -44,14 +44,17 @@ export function Carousel() {
   }, [])
 
   useLayoutEffect(() => {
-    if (!trackRef.current || width === 0) return
+    if (!trackRef.current) return
 
     trackRef.current.style.transition = isTransitioning
       ? 'transform 700ms cubic-bezier(0.22,1,0.36,1)'
       : 'none'
 
-    trackRef.current.style.transform = `translate3d(${-(index * width) + dragOffset}px, 0, 0)`
-  }, [index, width, isTransitioning, dragOffset])
+    trackRef.current.style.transform =
+      dragOffset !== 0
+        ? `translate3d(calc(-${index * 100}% + ${dragOffset}px), 0, 0)`
+        : `translate3d(-${index * 100}%, 0, 0)`
+  }, [index, isTransitioning, dragOffset])
 
   function handleTransitionEnd() {
     navigationLockedRef.current = false
@@ -165,40 +168,21 @@ export function Carousel() {
           onMouseLeave={() => setIsHovered(false)}
         >
           <div className="carouselViewport">
-            <div
-              ref={trackRef}
-              className="carouselTrack"
-              onTransitionEnd={handleTransitionEnd}
-              style={{ width: `${slides.length * 100}%` }}
-            >
+            <div ref={trackRef} className="carouselTrack" onTransitionEnd={handleTransitionEnd}>
               {slides.map((img, i) => {
-                const parallaxX = (i - index) * -18 + dragOffset * 0.12
                 const isActiveSlide = getRealSlideIndex(i) === currentIndicator
 
                 return (
-                  <div
-                    key={i}
-                    className={`carouselItem ${isActiveSlide ? 'active' : ''}`}
-                    style={{ width: `${width}px` }}
-                  >
-                    <div
-                      className="imageMotion"
-                      style={{
-                        transform: `translate3d(${parallaxX}px, 0, 0)`,
-                        transition:
-                          isDragging || !isTransitioning
-                            ? 'none'
-                            : 'transform 700ms cubic-bezier(0.22,1,0.36,1)',
-                      }}
-                    >
-                      <img
-                        src={img}
-                        alt="Quarto do hotel"
-                        draggable={false}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
+                  <div key={i} className={`carouselItem ${isActiveSlide ? 'active' : ''}`}>
+                    <img
+                      src={img}
+                      alt="Quarto do hotel"
+                      width={800}
+                      height={533}
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                 )
               })}

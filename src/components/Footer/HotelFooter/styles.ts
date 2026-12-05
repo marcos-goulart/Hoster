@@ -56,6 +56,13 @@ export const Container = styled.div`
     }
   }
 
+  @media (max-width: 768px) {
+    margin-bottom: 0 !important;
+    margin-top: 0;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
   @media (min-width: ${(props) => props.theme.screenMedias.lg}) {
     width: 40%;
   }

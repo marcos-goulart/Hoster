@@ -147,7 +147,7 @@ describe('SearchForm', () => {
   it('deve fechar o painel ativo de datas ao focar ou clicar no campo de periodo', () => {
     renderComponent()
 
-    const datesButton = screen.getByRole('button', { name: /selecione as datas/i })
+    const datesButton = screen.getByRole('button', { name: /datas/i })
     fireEvent.click(datesButton)
     expect(screen.getByText('Calendário')).toBeInTheDocument()
 
@@ -161,7 +161,7 @@ describe('SearchForm', () => {
     window.history.pushState({}, '', '/resultado?localizacao=Florianopolis')
     renderComponent()
 
-    const datesButton = screen.getByRole('button', { name: /selecione as datas/i })
+    const datesButton = screen.getByRole('button', { name: /datas/i })
     fireEvent.click(datesButton)
 
     const dayButtons = screen.getAllByRole('button', { name: '28' })

@@ -31,8 +31,8 @@ export function TravelersPicker({
 
   return (
     <Container className="field travelersField">
-      <label>Viajantes</label>
-      <button type="button" className="fieldButton" onClick={onToggle}>
+      <label htmlFor="search-travelers-btn">Viajantes</label>
+      <button id="search-travelers-btn" type="button" className="fieldButton" onClick={onToggle}>
         <FaUser aria-hidden="true" />
         {formatTravelers(adultos, criancas, quartos)}
       </button>

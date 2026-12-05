@@ -2,6 +2,7 @@ import styled from 'styled-components'
 
 export const Main = styled.main`
   position: relative;
+  isolation: isolate;
   width: 100% !important;
   min-height: calc(100vh - 72px) !important;
   padding: 4rem 1rem !important;
@@ -18,18 +19,20 @@ export const Main = styled.main`
     z-index: 1;
     pointer-events: none;
     overflow: hidden;
+    contain: paint;
     transform: translateZ(0);
 
     &::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(rgba(44, 30, 22, 0.45), rgba(44, 30, 22, 0.55));
+      background: rgba(0, 0, 0, 0.35);
+      pointer-events: none;
       z-index: 2;
     }
 
     img {
-      width: 100vw;
+      width: 100%;
       height: 115%;
       object-fit: cover;
       object-position: center;
@@ -67,12 +70,13 @@ export const Main = styled.main`
   }
 
   .card {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    background: #ffffff;
+    border: 1px solid rgba(232, 226, 219, 0.9) !important;
     border-radius: 12px;
     padding: 0.5rem !important;
-    box-shadow: ${(props) => props.theme.shadows.soft} !important;
+    box-shadow: 0 8px 24px rgba(44, 30, 22, 0.12) !important;
+    transform: translateZ(0);
+    will-change: transform;
     position: relative;
     display: flex;
     flex-direction: column;

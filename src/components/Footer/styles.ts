@@ -23,6 +23,28 @@ export const FooterContainer = styled.footer`
     display: flex !important;
     padding: 1.5rem 0;
     font-size: 0.8rem;
+    text-align: center;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 40px 24px 24px !important;
+
+      .row {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        margin: 0;
+      }
+    }
+
+    .copy {
+      padding: 20px 24px;
+    }
   }
 
   @media (min-width: ${(props) => props.theme.screenMedias.sl}) {

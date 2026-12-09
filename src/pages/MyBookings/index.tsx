@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fa'
 import { toast } from 'sonner'
 import { isConnectionError } from '../../services/api'
+import { logger } from '../../services/logger'
 import { BackNavigation } from '../../components/BackNavigation'
 import { BookingDetailsModal } from '../../components/BookingDetailsModal'
 import type { BookingRecord } from '../../services/userService'
@@ -147,7 +148,7 @@ export function MyBookingsPage() {
           setBookings(uniqueBookings)
         }
       } catch (error) {
-        console.error('Erro ao buscar viagens:', error)
+        logger.error('Erro ao buscar viagens', error, { scope: 'MyBookingsPage' })
       } finally {
         if (isMounted) {
           setLoading(false)

@@ -1,0 +1,47 @@
+name: Hoster Frontend - CI Pipeline
+
+on:
+  push:
+    branches: [main, 'feat/**', 'chore/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar Lint (ESLint)
+        run: npm run lint
+
+      - name: Verificar Tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Auditoria de Segurança (npm audit)
+        run: npm audit --audit-level=high
+
+      - name: Executar Testes com Cobertura (Vitest)
+        run: npm run test:coverage
+
+      - name: Build de Produção (Vite)
+        env:
+          VITE_API_URL: https://api.hoster.example.com/api
+          VITE_FIREBASE_API_KEY: dummy-firebase-api-key
+          VITE_FIREBASE_AUTH_DOMAIN: hoster-dummy.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: hoster-dummy
+          VITE_FIREBASE_STORAGE_BUCKET: hoster-dummy.appspot.com
+          VITE_FIREBASE_MESSAGING_SENDER_ID: '123456789012'
+          VITE_FIREBASE_APP_ID: 1:123456789012:web:dummyappid
+        run: npm run build

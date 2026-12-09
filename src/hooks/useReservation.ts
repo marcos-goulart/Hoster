@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import api from '../services/api'
 import { getHotelById } from '../services/hotels'
+import { logger } from '../services/logger'
 import type { BookingGuestData, RoomOption, HotelDetail } from '../interfaces/Reservation'
 import { formatDateISO, parseDate, formatShortDate } from '../utils/dateUtils'
 
@@ -178,7 +179,10 @@ export function useReservation() {
         setSelectedRoom(null)
       }
     } catch (error) {
-      console.error('Erro ao carregar detalhes do hotel:', error)
+      logger.error('Erro ao carregar detalhes do hotel', error, {
+        scope: 'useReservation',
+        hotelId,
+      })
       setHotelDetail(null)
     } finally {
       setIsLoading(false)
@@ -276,7 +280,11 @@ export function useReservation() {
           })
         }
       } catch (error: unknown) {
-        console.error('Erro ao criar reserva:', error)
+        logger.error('Erro ao criar reserva', error, {
+          scope: 'useReservation',
+          hotelId: hotelDetail.id,
+          roomId: selectedRoom.id,
+        })
         const err = error as {
           response?: { data?: { error?: string; message?: string } }
           message?: string

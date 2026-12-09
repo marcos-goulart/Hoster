@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import type { Hotel } from '../interfaces/Hotel'
 import { userService } from '../services/userService'
+import { logger } from '../services/logger'
 import { useAuth } from '../hooks/useAuth'
 import { FavoritesContext } from './FavoritesContextInstance'
 
@@ -39,7 +40,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
           loadedForUidRef.current = user!.uid
         }
       } catch (error) {
-        console.error('Erro ao carregar favoritos:', error)
+        logger.error('Erro ao carregar favoritos', error, { scope: 'FavoritesContext' })
       } finally {
         inFlightRef.current = null
         if (isMounted) {

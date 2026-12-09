@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from './useAuth'
 import { notificationService } from '../services/notificationService'
+import { logger } from '../services/logger'
 import type { NotificationItem } from '../types/notification'
 
 export const NOTIFICATIONS_REFRESH_EVENT = 'hoster:notifications-refresh'
@@ -37,7 +38,7 @@ export function useNotifications() {
         setUnreadCount(data.unreadCount ?? 0)
       }
     } catch (error) {
-      console.error('Erro ao carregar notificações:', error)
+      logger.error('Erro ao carregar notificações', error, { scope: 'useNotifications' })
     } finally {
       if (isMountedRef.current) {
         setLoading(false)
@@ -89,7 +90,7 @@ export function useNotifications() {
       try {
         await notificationService.markAsRead(id)
       } catch (err) {
-        console.error('Falha ao marcar notificação como lida:', err)
+        logger.error('Falha ao marcar notificação como lida', err, { scope: 'useNotifications' })
         // Rollback
         setNotifications(prevNotifications)
         setUnreadCount(prevUnreadCount)
@@ -112,7 +113,7 @@ export function useNotifications() {
     try {
       await notificationService.markAllAsRead()
     } catch (err) {
-      console.error('Falha ao marcar todas como lidas:', err)
+      logger.error('Falha ao marcar todas como lidas', err, { scope: 'useNotifications' })
       // Rollback
       setNotifications(prevNotifications)
       setUnreadCount(prevUnreadCount)
@@ -137,7 +138,7 @@ export function useNotifications() {
       try {
         await notificationService.deleteNotification(id)
       } catch (err) {
-        console.error('Falha ao excluir notificação:', err)
+        logger.error('Falha ao excluir notificação', err, { scope: 'useNotifications' })
         // Rollback
         setNotifications(prevNotifications)
         setUnreadCount(prevUnreadCount)
@@ -160,7 +161,7 @@ export function useNotifications() {
     try {
       await notificationService.deleteAllNotifications()
     } catch (err) {
-      console.error('Falha ao excluir todas as notificações:', err)
+      logger.error('Falha ao excluir todas as notificações', err, { scope: 'useNotifications' })
       // Rollback
       setNotifications(prevNotifications)
       setUnreadCount(prevUnreadCount)

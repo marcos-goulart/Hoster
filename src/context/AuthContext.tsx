@@ -12,6 +12,7 @@ import {
 } from 'firebase/auth'
 
 import { auth, googleProvider } from '../services/firebase'
+import { logger } from '../services/logger'
 import { AuthContext } from './AuthContextInstance'
 
 auth.useDeviceLanguage()
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider)
     } catch (error) {
-      console.error('Erro ao realizar login com o google: ', error)
+      logger.error('Erro ao realizar login com o google', error, { scope: 'AuthContext' })
       throw error
     }
   }
@@ -61,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw { code: 'auth/email-not-verified' }
       }
     } catch (error) {
-      console.error('Erro ao realizar login com o e-mail/senha: ', error)
+      logger.error('Erro ao realizar login com o e-mail/senha', error, { scope: 'AuthContext' })
       throw error
     }
   }
@@ -80,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signOut(auth)
       setUser(null)
     } catch (error) {
-      console.error('Erro ao criar conta: ', error)
+      logger.error('Erro ao criar conta', error, { scope: 'AuthContext' })
       throw error
     }
   }
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await signOut(auth)
     } catch (error) {
-      console.error('Error ao encerrar sessão: ', error)
+      logger.error('Erro ao encerrar sessão', error, { scope: 'AuthContext' })
       throw error
     }
   }
@@ -102,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await sendEmailVerification(userCredential.user)
       await signOut(auth)
     } catch (error) {
-      console.error('Erro ao reenviar verificação: ', error)
+      logger.error('Erro ao reenviar verificação', error, { scope: 'AuthContext' })
       throw error
     }
   }

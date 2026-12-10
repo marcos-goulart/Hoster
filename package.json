@@ -54,7 +54,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^16.5.0",
+    "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "json-server": "^1.0.0-beta.5",
     "prettier": "^3.10.2",

@@ -95,6 +95,7 @@ function getStatusLabel(status: string): string {
 
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState<BookingRecord[]>([])
+  const [nowTime] = useState<number>(() => Date.now())
   const [loading, setLoading] = useState(true)
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
   const [selectedBookingForVoucher, setSelectedBookingForVoucher] = useState<BookingRecord | null>(
@@ -347,7 +348,6 @@ export function MyBookingsPage() {
           {filteredBookings.map((booking) => {
             const isPending = booking.status === 'PENDING_PAYMENT' || booking.status === 'PENDING'
             const checkInTime = new Date(booking.checkIn).getTime()
-            const nowTime = Date.now()
             const diffTime = checkInTime - nowTime
 
             const canCancel =

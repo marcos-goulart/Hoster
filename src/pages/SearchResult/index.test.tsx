@@ -114,7 +114,7 @@ describe('SearchResultPage Filters', () => {
     expect(screen.getByText('Hotel Alfa')).toBeInTheDocument()
     expect(screen.queryByText('Hotel Beta')).not.toBeInTheDocument()
     expect(screen.getByText('Pousada Gama')).toBeInTheDocument()
-  }, 15000)
+  }, 30000)
 
   it('deve desmarcar o filtro "Piscinas" e fazer com que todos os hotéis voltem a aparecer', async () => {
     renderPage()

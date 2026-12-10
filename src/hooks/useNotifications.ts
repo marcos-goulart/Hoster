@@ -49,9 +49,12 @@ export function useNotifications() {
   // Carrega ao montar, ao trocar de rota ou ao alterar autenticação
   useEffect(() => {
     isMountedRef.current = true
-    void fetchNotifications()
+    const timer = setTimeout(() => {
+      void fetchNotifications()
+    }, 0)
 
     return () => {
+      clearTimeout(timer)
       isMountedRef.current = false
     }
   }, [fetchNotifications, location.pathname])

@@ -10,14 +10,19 @@ export function useFavorites() {
   const context = useContext(FavoritesContext)
   const { user } = useAuth()
   const [fallbackFavorites, setFallbackFavorites] = useState<Hotel[]>([])
+  const [prevUid, setPrevUid] = useState<string | null>(user?.uid ?? null)
   const [fallbackLoading, setFallbackLoading] = useState(false)
 
-  useEffect(() => {
-    if (context) return
-    if (!user) {
+  const currentUid = user?.uid ?? null
+  if (!context && prevUid !== currentUid) {
+    setPrevUid(currentUid)
+    if (!currentUid) {
       setFallbackFavorites([])
-      return
     }
+  }
+
+  useEffect(() => {
+    if (context || !user) return
 
     let active = true
     async function load() {

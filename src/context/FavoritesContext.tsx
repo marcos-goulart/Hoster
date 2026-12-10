@@ -10,13 +10,21 @@ import { FavoritesContext } from './FavoritesContextInstance'
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const [favorites, setFavorites] = useState<Hotel[]>([])
+  const [prevUid, setPrevUid] = useState<string | null>(user?.uid ?? null)
   const [loading, setLoading] = useState(false)
   const inFlightRef = useRef<Promise<Hotel[]> | null>(null)
   const loadedForUidRef = useRef<string | null>(null)
 
+  const currentUid = user?.uid ?? null
+  if (prevUid !== currentUid) {
+    setPrevUid(currentUid)
+    if (!currentUid) {
+      setFavorites([])
+    }
+  }
+
   useEffect(() => {
     if (!user) {
-      setFavorites([])
       loadedForUidRef.current = null
       inFlightRef.current = null
       return

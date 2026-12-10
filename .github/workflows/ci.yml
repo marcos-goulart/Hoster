@@ -33,6 +33,14 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Executar Testes com Cobertura (Vitest)
+        env:
+          VITE_API_URL: https://api.hoster.example.com/api
+          VITE_FIREBASE_API_KEY: AIzaSyDummyKeyForVitestCiPipeline123456789
+          VITE_FIREBASE_AUTH_DOMAIN: hoster-dummy.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: hoster-dummy
+          VITE_FIREBASE_STORAGE_BUCKET: hoster-dummy.appspot.com
+          VITE_FIREBASE_MESSAGING_SENDER_ID: '123456789012'
+          VITE_FIREBASE_APP_ID: 1:123456789012:web:dummyappid
         run: npm run test:coverage
 
       - name: Build de Produção (Vite)

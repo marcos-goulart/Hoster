@@ -109,4 +109,26 @@ describe('hotels service', () => {
     expect(hotel).not.toBeNull()
     expect(hotel?.name).toBe('Hotel Detalhe')
   })
+
+  it('deve utilizar fallbackHotels quando a API falhar em getHotels, getHotelById e searchHotels', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(api.get).mockRejectedValue(new Error('API Offline'))
+
+    const fallbackList = await getHotels()
+    expect(fallbackList.length).toBeGreaterThan(0)
+
+    const fallbackOne = await getHotelById(fallbackList[0].id)
+    expect(fallbackOne?.id).toBe(fallbackList[0].id)
+
+    const missingOne = await getHotelById('id-inexistente-xyz')
+    expect(missingOne).toBeNull()
+
+    const localFiltered = await searchHotels({
+      localizacao: fallbackList[0].city,
+      nome: fallbackList[0].name.slice(0, 6),
+    })
+    expect(localFiltered.some((h) => h.id === fallbackList[0].id)).toBe(true)
+
+    vi.restoreAllMocks()
+  })
 })

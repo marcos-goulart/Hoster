@@ -15,6 +15,7 @@ export interface MockAuthState {
   user: MockAuthUser | null
   loading: boolean
   isAuthenticated: boolean
+  isLogged: boolean
   isAdmin: boolean
   loginWithGoogle: ReturnType<typeof vi.fn>
   loginWithEmail: ReturnType<typeof vi.fn>
@@ -40,6 +41,7 @@ export function createMockAuthState(overrides: Partial<MockAuthState> = {}): Moc
     user,
     loading: false,
     isAuthenticated: Boolean(user),
+    isLogged: Boolean(user),
     isAdmin: false,
     loginWithGoogle: vi.fn().mockResolvedValue(undefined),
     loginWithEmail: vi.fn().mockResolvedValue(undefined),

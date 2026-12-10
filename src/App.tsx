@@ -15,6 +15,7 @@ import { ScrollManager } from './components/ScrollManager'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { useAuth } from './hooks/useAuth'
 import { CustomScrollbar } from './components/CustomScrollBar/CustomScrollbar'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 function AppShell() {
   const { loading: authLoading } = useAuth()
@@ -55,14 +56,16 @@ export default function App() {
   useSmoothScroll()
 
   return (
-    <Router>
-      <PageLoadingProvider>
-        <AuthProvider>
-          <FavoritesProvider>
-            <AppShell />
-          </FavoritesProvider>
-        </AuthProvider>
-      </PageLoadingProvider>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <PageLoadingProvider>
+          <AuthProvider>
+            <FavoritesProvider>
+              <AppShell />
+            </FavoritesProvider>
+          </AuthProvider>
+        </PageLoadingProvider>
+      </Router>
+    </ErrorBoundary>
   )
 }

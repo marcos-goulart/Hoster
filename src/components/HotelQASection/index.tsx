@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import type { HotelQuestion } from '../../interfaces/Hotel'
 import { useAuth } from '../../hooks/useAuth'
 import {
@@ -51,18 +51,16 @@ export const HotelQASection: React.FC<HotelQASectionProps> = ({
 }) => {
   const { user } = useAuth()
   const [questionsList, setQuestionsList] = useState<HotelQuestion[]>(questions || [])
+  const [prevQuestions, setPrevQuestions] = useState<HotelQuestion[] | undefined>(questions)
   const [questionText, setQuestionText] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  useEffect(() => {
-    if (!questions) return
-    setQuestionsList((prev) => {
-      if (JSON.stringify(prev) !== JSON.stringify(questions)) {
-        return questions
-      }
-      return prev
-    })
-  }, [questions])
+  if (questions && prevQuestions !== questions) {
+    setPrevQuestions(questions)
+    if (JSON.stringify(questionsList) !== JSON.stringify(questions)) {
+      setQuestionsList(questions)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

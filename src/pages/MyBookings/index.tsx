@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fa'
 import { toast } from 'sonner'
 import { isConnectionError } from '../../services/api'
+import { logger } from '../../services/logger'
 import { BackNavigation } from '../../components/BackNavigation'
 import { BookingDetailsModal } from '../../components/BookingDetailsModal'
 import type { BookingRecord } from '../../services/userService'
@@ -94,6 +95,7 @@ function getStatusLabel(status: string): string {
 
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState<BookingRecord[]>([])
+  const [nowTime] = useState<number>(() => Date.now())
   const [loading, setLoading] = useState(true)
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
   const [selectedBookingForVoucher, setSelectedBookingForVoucher] = useState<BookingRecord | null>(
@@ -147,7 +149,7 @@ export function MyBookingsPage() {
           setBookings(uniqueBookings)
         }
       } catch (error) {
-        console.error('Erro ao buscar viagens:', error)
+        logger.error('Erro ao buscar viagens', error, { scope: 'MyBookingsPage' })
       } finally {
         if (isMounted) {
           setLoading(false)
@@ -346,7 +348,6 @@ export function MyBookingsPage() {
           {filteredBookings.map((booking) => {
             const isPending = booking.status === 'PENDING_PAYMENT' || booking.status === 'PENDING'
             const checkInTime = new Date(booking.checkIn).getTime()
-            const nowTime = Date.now()
             const diffTime = checkInTime - nowTime
 
             const canCancel =

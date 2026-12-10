@@ -156,5 +156,64 @@ describe('api client connection error deduplication', () => {
         },
       )
     })
+
+    it('deve tratar erros 403, 404 e status padrão no response interceptor', async () => {
+      // @ts-expect-error acessando handlers internos do axios para teste unitário do interceptor
+      const interceptor = api.interceptors.response.handlers[0]
+      const handleRejection = interceptor.rejected!
+
+      const error403Unverified = {
+        response: {
+          status: 403,
+          data: { error: 'A conta de e-mail ainda não foi verificada.' },
+        },
+      }
+      await expect(handleRejection(error403Unverified)).rejects.toEqual(error403Unverified)
+      expect(toast.error).not.toHaveBeenCalled()
+
+      const error403Forbidden = {
+        response: {
+          status: 403,
+          data: { error: 'Sem permissão' },
+        },
+      }
+      await expect(handleRejection(error403Forbidden)).rejects.toEqual(error403Forbidden)
+      expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para realizar esta ação.', {
+        id: 'auth-forbidden',
+      })
+
+      const error404 = {
+        response: {
+          status: 404,
+          data: {},
+        },
+      }
+      await expect(handleRejection(error404)).rejects.toEqual(error404)
+      expect(toast.error).toHaveBeenCalledWith('O recurso solicitado não foi encontrado.')
+
+      const error409 = {
+        response: {
+          status: 409,
+          data: { message: 'Conflito de reserva' },
+        },
+      }
+      await expect(handleRejection(error409)).rejects.toEqual(error409)
+      expect(toast.error).toHaveBeenCalledWith('Conflito de reserva')
+    })
+
+    it('deve anexar Bearer token no request interceptor quando houver usuário logado', async () => {
+      // @ts-expect-error acessando handlers internos do axios para teste unitário do interceptor
+      const reqInterceptor = api.interceptors.request.handlers[0]
+      const handleRequest = reqInterceptor.fulfilled!
+
+      const { auth: mockedAuth } = await import('./firebase')
+      ;(mockedAuth as unknown as { currentUser: unknown }).currentUser = {
+        getIdToken: vi.fn().mockResolvedValue('firebase-jwt-token'),
+      }
+
+      const config = await handleRequest({ headers: {} } as never)
+      expect(config.headers.Authorization).toBe('Bearer firebase-jwt-token')
+      ;(mockedAuth as unknown as { currentUser: unknown }).currentUser = null
+    })
   })
 })

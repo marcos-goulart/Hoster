@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { DEFAULT_FILTER_STATE, type FilterState } from '../../interfaces/FilterState'
 import { countActiveFilters, isFilterStateEqual } from './filterUtils'
@@ -8,12 +8,14 @@ export function useFilterState(
   onApplyFilters: (filters: FilterState) => void,
 ) {
   const [draftFilters, setDraftFilters] = useState<FilterState>(appliedFilters)
+  const [prevAppliedFilters, setPrevAppliedFilters] = useState<FilterState>(appliedFilters)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [isPriceDropdownOpen, setIsPriceDropdownOpen] = useState(false)
 
-  useEffect(() => {
+  if (prevAppliedFilters !== appliedFilters) {
+    setPrevAppliedFilters(appliedFilters)
     setDraftFilters(appliedFilters)
-  }, [appliedFilters])
+  }
 
   const isDirty = !isFilterStateEqual(draftFilters, appliedFilters)
   const activeCount = countActiveFilters(appliedFilters)

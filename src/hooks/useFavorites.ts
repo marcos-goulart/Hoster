@@ -1,5 +1,6 @@
 import { useContext, useState, useEffect, useMemo } from 'react'
 import { userService } from '../services/userService'
+import { logger } from '../services/logger'
 import { useAuth } from './useAuth'
 import { toast } from 'sonner'
 import type { Hotel } from '../interfaces/Hotel'
@@ -9,14 +10,19 @@ export function useFavorites() {
   const context = useContext(FavoritesContext)
   const { user } = useAuth()
   const [fallbackFavorites, setFallbackFavorites] = useState<Hotel[]>([])
+  const [prevUid, setPrevUid] = useState<string | null>(user?.uid ?? null)
   const [fallbackLoading, setFallbackLoading] = useState(false)
 
-  useEffect(() => {
-    if (context) return
-    if (!user) {
+  const currentUid = user?.uid ?? null
+  if (!context && prevUid !== currentUid) {
+    setPrevUid(currentUid)
+    if (!currentUid) {
       setFallbackFavorites([])
-      return
     }
+  }
+
+  useEffect(() => {
+    if (context || !user) return
 
     let active = true
     async function load() {
@@ -25,7 +31,7 @@ export function useFavorites() {
         const data = await userService.getFavorites()
         if (active) setFallbackFavorites(data)
       } catch (error) {
-        console.error('Erro ao carregar favoritos:', error)
+        logger.error('Erro ao carregar favoritos', error, { scope: 'useFavorites' })
       } finally {
         if (active) setFallbackLoading(false)
       }

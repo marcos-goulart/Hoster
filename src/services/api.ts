@@ -2,6 +2,7 @@ import type { AxiosError } from 'axios'
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { auth } from './firebase'
 import { toast } from 'sonner'
+import { logger } from './logger'
 
 export const NETWORK_ERROR_TOAST_ID = 'server-connection-error'
 export const NETWORK_ERROR_COOLDOWN_MS = 4000
@@ -54,7 +55,9 @@ api.interceptors.request.use(
         const token = await currentUser.getIdToken()
         config.headers.Authorization = `Bearer ${token}`
       } catch (error) {
-        console.error('Erro ao obter ID Token do Firebase:', error)
+        logger.error('Erro ao obter ID Token do Firebase', error, {
+          scope: 'api.requestInterceptor',
+        })
       }
     }
 
@@ -67,12 +70,24 @@ api.interceptors.response.use(
   (response) => response,
   (error: AxiosError<{ error?: string; message?: string }>) => {
     if (isConnectionError(error)) {
+      logger.error('Erro de conexão com o servidor', error, {
+        scope: 'api.responseInterceptor',
+        url: error.config?.url,
+        method: error.config?.method,
+      })
       notifyConnectionError()
       return Promise.reject(error)
     }
 
     const { status, data } = error.response!
     const errorMessage = data?.error || data?.message || 'Ocorreu um erro inesperado'
+
+    logger.error(`Falha HTTP ${status}: ${errorMessage}`, error, {
+      scope: 'api.responseInterceptor',
+      status,
+      url: error.config?.url,
+      method: error.config?.method,
+    })
 
     switch (status) {
       case 401:

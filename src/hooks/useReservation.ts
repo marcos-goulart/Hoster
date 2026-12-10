@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import api from '../services/api'
 import { getHotelById } from '../services/hotels'
+import { logger } from '../services/logger'
 import type { BookingGuestData, RoomOption, HotelDetail } from '../interfaces/Reservation'
 import { formatDateISO, parseDate, formatShortDate } from '../utils/dateUtils'
 
@@ -82,8 +83,11 @@ export function useReservation() {
   const [periodo, setPeriodo] = useState<string>(statePeriodo || paramPeriodo || 'Manhã')
   const [guestsCount, setGuestsCount] = useState<number>(stateGuests || paramGuests || 2)
 
-  // Sincronização protegida de datas e parâmetros caso a URL/State mude externamente
-  useEffect(() => {
+  const routeSyncKey = `${stateEntrada}|${stateSaida}|${statePeriodo}|${stateGuests}|${paramEntrada}|${paramSaida}|${paramPeriodo}|${paramGuests}`
+  const [prevRouteSyncKey, setPrevRouteSyncKey] = useState<string>(routeSyncKey)
+
+  if (prevRouteSyncKey !== routeSyncKey) {
+    setPrevRouteSyncKey(routeSyncKey)
     let ent = stateEntrada || paramEntrada
     let sai = stateSaida || paramSaida
     const p = statePeriodo || paramPeriodo
@@ -94,29 +98,20 @@ export function useReservation() {
       sai = parts[1]?.trim() || ''
     }
 
-    if (ent) {
-      setCheckInISO((prev) => (prev !== ent ? ent : prev))
+    if (ent && ent !== checkInISO) {
+      setCheckInISO(ent)
     }
-    if (sai) {
-      setCheckOutISO((prev) => (prev !== sai ? sai : prev))
+    if (sai && sai !== checkOutISO) {
+      setCheckOutISO(sai)
     }
-    if (p) {
-      setPeriodo((prev) => (prev !== p ? p : prev))
+    if (p && p !== periodo) {
+      setPeriodo(p)
     }
     const g = stateGuests || paramGuests
-    if (g > 0) {
-      setGuestsCount((prev) => (prev !== g ? g : prev))
+    if (g > 0 && g !== guestsCount) {
+      setGuestsCount(g)
     }
-  }, [
-    stateEntrada,
-    stateSaida,
-    statePeriodo,
-    stateGuests,
-    paramEntrada,
-    paramSaida,
-    paramPeriodo,
-    paramGuests,
-  ])
+  }
 
   const startDate = parseDate(checkInISO) || today
   const endDate = parseDate(checkOutISO) || threeDaysLater
@@ -178,7 +173,10 @@ export function useReservation() {
         setSelectedRoom(null)
       }
     } catch (error) {
-      console.error('Erro ao carregar detalhes do hotel:', error)
+      logger.error('Erro ao carregar detalhes do hotel', error, {
+        scope: 'useReservation',
+        hotelId,
+      })
       setHotelDetail(null)
     } finally {
       setIsLoading(false)
@@ -276,7 +274,11 @@ export function useReservation() {
           })
         }
       } catch (error: unknown) {
-        console.error('Erro ao criar reserva:', error)
+        logger.error('Erro ao criar reserva', error, {
+          scope: 'useReservation',
+          hotelId: hotelDetail.id,
+          roomId: selectedRoom.id,
+        })
         const err = error as {
           response?: { data?: { error?: string; message?: string } }
           message?: string

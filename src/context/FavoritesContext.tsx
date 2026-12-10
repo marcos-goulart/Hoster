@@ -3,19 +3,28 @@ import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import type { Hotel } from '../interfaces/Hotel'
 import { userService } from '../services/userService'
+import { logger } from '../services/logger'
 import { useAuth } from '../hooks/useAuth'
 import { FavoritesContext } from './FavoritesContextInstance'
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const [favorites, setFavorites] = useState<Hotel[]>([])
+  const [prevUid, setPrevUid] = useState<string | null>(user?.uid ?? null)
   const [loading, setLoading] = useState(false)
   const inFlightRef = useRef<Promise<Hotel[]> | null>(null)
   const loadedForUidRef = useRef<string | null>(null)
 
+  const currentUid = user?.uid ?? null
+  if (prevUid !== currentUid) {
+    setPrevUid(currentUid)
+    if (!currentUid) {
+      setFavorites([])
+    }
+  }
+
   useEffect(() => {
     if (!user) {
-      setFavorites([])
       loadedForUidRef.current = null
       inFlightRef.current = null
       return
@@ -39,7 +48,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
           loadedForUidRef.current = user!.uid
         }
       } catch (error) {
-        console.error('Erro ao carregar favoritos:', error)
+        logger.error('Erro ao carregar favoritos', error, { scope: 'FavoritesContext' })
       } finally {
         inFlightRef.current = null
         if (isMounted) {

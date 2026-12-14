@@ -7,6 +7,7 @@ import {
   FaChevronDown,
   FaChevronUp,
   FaSignOutAlt,
+  FaShieldAlt,
 } from 'react-icons/fa'
 import { getUserInitials } from '../../../utils/userUtils'
 import { DropdownContainer, DropdownMenu } from './styles'
@@ -16,6 +17,7 @@ interface UserDropdownMenuProps {
     displayName?: string | null
     email?: string | null
     photoURL?: string | null
+    role?: string | null
   } | null
   onLogout: () => void
   onCloseMobileMenu?: () => void
@@ -121,6 +123,12 @@ export function UserDropdownMenu({ user, onLogout, onCloseMobileMenu }: UserDrop
               <FaUser />
               Minha Conta
             </Link>
+            {user?.role === 'ADMIN' && (
+              <Link to="/admin" onClick={handleLinkClick}>
+                <FaShieldAlt />
+                Painel Admin
+              </Link>
+            )}
           </nav>
 
           <div className="menu-footer">

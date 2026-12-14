@@ -9,11 +9,14 @@ export interface MockAuthUser {
   cpf?: string
   phone?: string
   phoneNumber?: string
+  role?: 'GUEST' | 'HOST' | 'ADMIN'
 }
 
 export interface MockAuthState {
   user: MockAuthUser | null
+  role: 'GUEST' | 'HOST' | 'ADMIN' | null
   loading: boolean
+  roleLoading: boolean
   isAuthenticated: boolean
   isLogged: boolean
   isAdmin: boolean
@@ -37,12 +40,15 @@ export function createMockUser(overrides: Partial<MockAuthUser> = {}): MockAuthU
 
 export function createMockAuthState(overrides: Partial<MockAuthState> = {}): MockAuthState {
   const user = 'user' in overrides ? (overrides.user ?? null) : createMockUser()
+  const role = 'role' in overrides ? (overrides.role ?? null) : user ? (user.role ?? 'GUEST') : null
   return {
     user,
+    role,
     loading: false,
+    roleLoading: false,
     isAuthenticated: Boolean(user),
     isLogged: Boolean(user),
-    isAdmin: false,
+    isAdmin: role === 'ADMIN',
     loginWithGoogle: vi.fn().mockResolvedValue(undefined),
     loginWithEmail: vi.fn().mockResolvedValue(undefined),
     registerWithEmail: vi.fn().mockResolvedValue(undefined),

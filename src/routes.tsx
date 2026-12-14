@@ -4,6 +4,13 @@ import { Routes, Route } from 'react-router-dom'
 import MainPage from './pages/Main'
 import { ProtectedRoute } from './components/ProtectedRoute'
 
+const AdminRoute = lazy(() =>
+  import('./components/AdminRoute').then((m) => ({ default: m.AdminRoute })),
+)
+const AdminLayout = lazy(() => import('./pages/Admin/AdminLayout'))
+const AdminDashboardPage = lazy(() => import('./pages/Admin/Dashboard'))
+const AdminBroadcastPage = lazy(() => import('./pages/Admin/Broadcast'))
+
 const LoginPage = lazy(() => import('./pages/Login'))
 const ReservationPage = lazy(() => import('./pages/Reservation'))
 const AllHotelsPage = lazy(() => import('./pages/AllHotels'))
@@ -110,6 +117,37 @@ export function AppRoutes() {
             </ProtectedRoute>
           }
         />
+
+        {/* Painel Administrativo (Code Splitting isolado via React.lazy) */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          }
+        >
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="broadcast" element={<AdminBroadcastPage />} />
+          <Route
+            path="configuracoes"
+            element={
+              <div>
+                <h1>Configurações do Sistema</h1>
+                <p>Parâmetros dinâmicos de negócio disponíveis na próxima etapa.</p>
+              </div>
+            }
+          />
+          <Route
+            path="auditoria"
+            element={
+              <div>
+                <h1>Auditoria Unificada</h1>
+                <p>Consulta de reservas, usuários e hotéis disponível na próxima etapa.</p>
+              </div>
+            }
+          />
+        </Route>
       </Routes>
     </Suspense>
   )

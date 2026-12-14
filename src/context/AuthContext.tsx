@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import {
   onAuthStateChanged,
@@ -8,20 +8,25 @@ import {
   updateProfile,
   sendEmailVerification,
   signOut,
-  type User,
 } from 'firebase/auth'
 
 import { auth, googleProvider } from '../services/firebase'
+import api from '../services/api'
 import { logger } from '../services/logger'
+import type { AuthUser, UserRole } from '../interfaces/AuthContextType'
 import { AuthContext } from './AuthContextInstance'
 
 auth.useDeviceLanguage()
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [role, setRole] = useState<UserRole | null>(null)
   const [loading, setLoading] = useState(true)
+  const [roleLoading, setRoleLoading] = useState(false)
 
   useEffect(() => {
+    let active = true
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         // Verifica se é uma conta de e-mail/senha que ainda não foi verificada
@@ -30,16 +35,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (isPasswordAccount && !currentUser.emailVerified) {
           // Mantém o usuário como deslogado para a aplicação não disparar requisições privadas
           setUser(null)
+          setRole(null)
           setLoading(false)
+          setRoleLoading(false)
           return
         }
       }
 
-      setUser(currentUser)
+      const authUser = currentUser as AuthUser | null
+      setUser(authUser)
       setLoading(false)
+
+      if (!authUser) {
+        setRole(null)
+        setRoleLoading(false)
+        return
+      }
+
+      const fallbackRole: UserRole = authUser.role ?? 'GUEST'
+      setRole(fallbackRole)
+      setRoleLoading(true)
+
+      void api
+        .get<{ user?: { role?: UserRole }; role?: UserRole }>('/auth/me')
+        .then((res) => {
+          if (!active) return
+          const resolvedRole = res?.data?.user?.role || res?.data?.role || fallbackRole
+          setRole(resolvedRole)
+        })
+        .catch(() => {
+          if (!active) return
+          setRole(fallbackRole)
+        })
+        .finally(() => {
+          if (active) {
+            setRoleLoading(false)
+          }
+        })
     })
 
-    return () => unsubscribe()
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
 
   const signInWithGoogle = async () => {
@@ -109,13 +147,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const isLogged = Boolean(user)
+  const isAdmin = role === 'ADMIN'
+
+  const userWithRole = useMemo<AuthUser | null>(() => {
+    if (!user) return null
+    if (!role || user.role === role) return user
+    return Object.assign(Object.create(Object.getPrototypeOf(user)), user, { role })
+  }, [user, role])
 
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: userWithRole,
+        role,
+        isAdmin,
         isLogged,
         loading,
+        roleLoading,
         signInWithGoogle,
         loginWithEmail,
         registerWithEmail,

@@ -47,6 +47,7 @@ export interface AdminSystemSettings {
   paymentTtlMinutes: number
   minCancellationHours: number
   serviceFeePercentage: number
+  updatedAt?: string
 }
 
 export interface AdminAuditUser {
@@ -70,6 +71,7 @@ export interface AdminAuditBooking {
   guestFullName: string
   guestEmail: string
   guestDocument: string
+  period?: string | null
   room?: {
     id: string
     title: string
@@ -89,6 +91,7 @@ export interface AdminAuditHotel {
   state: string
   ratingScore: number
   reviewCount: number
+  roomsCount?: number
 }
 
 export interface AdminAuditResponse {

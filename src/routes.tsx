@@ -10,6 +10,8 @@ const AdminRoute = lazy(() =>
 const AdminLayout = lazy(() => import('./pages/Admin/AdminLayout'))
 const AdminDashboardPage = lazy(() => import('./pages/Admin/Dashboard'))
 const AdminBroadcastPage = lazy(() => import('./pages/Admin/Broadcast'))
+const AdminSettingsPage = lazy(() => import('./pages/Admin/Settings'))
+const AdminAuditPage = lazy(() => import('./pages/Admin/Audit'))
 
 const LoginPage = lazy(() => import('./pages/Login'))
 const ReservationPage = lazy(() => import('./pages/Reservation'))
@@ -129,24 +131,8 @@ export function AppRoutes() {
         >
           <Route index element={<AdminDashboardPage />} />
           <Route path="broadcast" element={<AdminBroadcastPage />} />
-          <Route
-            path="configuracoes"
-            element={
-              <div>
-                <h1>Configurações do Sistema</h1>
-                <p>Parâmetros dinâmicos de negócio disponíveis na próxima etapa.</p>
-              </div>
-            }
-          />
-          <Route
-            path="auditoria"
-            element={
-              <div>
-                <h1>Auditoria Unificada</h1>
-                <p>Consulta de reservas, usuários e hotéis disponível na próxima etapa.</p>
-              </div>
-            }
-          />
+          <Route path="configuracoes" element={<AdminSettingsPage />} />
+          <Route path="auditoria" element={<AdminAuditPage />} />
         </Route>
       </Routes>
     </Suspense>

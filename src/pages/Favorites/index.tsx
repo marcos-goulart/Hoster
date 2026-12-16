@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { FaHeart } from 'react-icons/fa'
 import { BackNavigation } from '../../components/BackNavigation'
 import { HotelCardResult } from '../../components/HotelCardResult'
+import { HotelCardSkeleton } from '../../components/Skeleton'
 import { userService } from '../../services/userService'
 import type { Hotel } from '../../interfaces/Hotel'
 import { Container, EmptyState, PageHeader, HotelsGrid } from './styles'
@@ -47,7 +48,15 @@ export function FavoritesPage() {
       </PageHeader>
 
       {loading ? (
-        <p style={{ textAlign: 'center', padding: '2rem' }}>Carregando seus favoritos...</p>
+        <HotelsGrid
+          data-testid="favorites-skeleton"
+          aria-busy="true"
+          aria-label="Carregando seus favoritos"
+        >
+          {Array.from({ length: 3 }, (_, idx) => (
+            <HotelCardSkeleton key={`fav-skeleton-${idx}`} />
+          ))}
+        </HotelsGrid>
       ) : favorites.length === 0 ? (
         <EmptyState>
           <FaHeart className="icon" />

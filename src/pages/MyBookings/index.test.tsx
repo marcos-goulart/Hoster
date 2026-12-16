@@ -72,6 +72,13 @@ describe('MyBookingsPage', () => {
     )
   }
 
+  it('deve exibir skeleton screen enquanto carrega reservas', () => {
+    vi.mocked(userService.getMyBookings).mockImplementationOnce(() => new Promise(() => {}))
+    renderPage()
+
+    expect(screen.getByTestId('bookings-skeleton')).toBeInTheDocument()
+  })
+
   it('deve listar reservas, exibir alerta de TTL pendente e filtrar por abas', async () => {
     const user = userEvent.setup()
     renderPage()

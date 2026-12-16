@@ -16,6 +16,7 @@ import { isConnectionError } from '../../services/api'
 import { logger } from '../../services/logger'
 import { BackNavigation } from '../../components/BackNavigation'
 import { BookingDetailsModal } from '../../components/BookingDetailsModal'
+import { BookingCardSkeleton } from '../../components/Skeleton'
 import type { BookingRecord } from '../../services/userService'
 import { userService } from '../../services/userService'
 import {
@@ -329,7 +330,15 @@ export function MyBookingsPage() {
       </MobileFilterContainer>
 
       {loading ? (
-        <p style={{ textAlign: 'center', padding: '2rem' }}>Carregando suas reservas...</p>
+        <BookingsList
+          data-testid="bookings-skeleton"
+          aria-busy="true"
+          aria-label="Carregando suas reservas"
+        >
+          {Array.from({ length: 3 }, (_, idx) => (
+            <BookingCardSkeleton key={`booking-skeleton-${idx}`} />
+          ))}
+        </BookingsList>
       ) : filteredBookings.length === 0 ? (
         <EmptyState>
           <FaSuitcase className="icon" aria-hidden="true" />

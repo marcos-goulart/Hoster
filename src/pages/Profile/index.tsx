@@ -5,6 +5,7 @@ import { useFavorites } from '../../hooks/useFavorites'
 import { userService } from '../../services/userService'
 import { getUserInitials } from '../../utils/userUtils'
 import { BackNavigation } from '../../components/BackNavigation'
+import { SkeletonPulse } from '../../components/Skeleton/styles'
 import {
   FaUser,
   FaEnvelope,
@@ -29,11 +30,12 @@ import {
 
 export function ProfilePage() {
   const { user, logout } = useAuth()
-  const { favorites } = useFavorites()
+  const { favorites, loading: favoritesLoading } = useFavorites()
   const navigate = useNavigate()
   const initials = getUserInitials(user?.displayName)
 
   const [bookingsCount, setBookingsCount] = useState<number>(0)
+  const [statsLoading, setStatsLoading] = useState<boolean>(Boolean(user))
   const [imgError, setImgError] = useState<boolean>(false)
 
   useEffect(() => {
@@ -41,6 +43,7 @@ export function ProfilePage() {
 
     async function loadStats() {
       try {
+        setStatsLoading(true)
         const bookings = await userService.getMyBookings()
         if (isMounted && Array.isArray(bookings)) {
           setBookingsCount(bookings.length)
@@ -49,6 +52,10 @@ export function ProfilePage() {
         console.warn('Não foi possível carregar viagens para o contador do perfil:', error)
         if (isMounted) {
           setBookingsCount(0)
+        }
+      } finally {
+        if (isMounted) {
+          setStatsLoading(false)
         }
       }
     }
@@ -112,7 +119,15 @@ export function ProfilePage() {
           <StatCard onClick={() => navigate('/minhas-viagens')}>
             <FaSuitcase className="stat-icon" />
             <div>
-              <strong>{bookingsCount}</strong>
+              {statsLoading ? (
+                <SkeletonPulse
+                  $width="36px"
+                  $height="26px"
+                  data-testid="profile-bookings-skeleton"
+                />
+              ) : (
+                <strong>{bookingsCount}</strong>
+              )}
               <span>Viagens Realizadas</span>
             </div>
           </StatCard>
@@ -120,7 +135,15 @@ export function ProfilePage() {
           <StatCard onClick={() => navigate('/favoritos')}>
             <FaHeart className="stat-icon" />
             <div>
-              <strong>{favorites.length}</strong>
+              {favoritesLoading ? (
+                <SkeletonPulse
+                  $width="36px"
+                  $height="26px"
+                  data-testid="profile-favorites-skeleton"
+                />
+              ) : (
+                <strong>{favorites.length}</strong>
+              )}
               <span>Acomodações Salvas</span>
             </div>
           </StatCard>

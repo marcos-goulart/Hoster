@@ -13,6 +13,7 @@ import { BookingSummaryCard } from '../../components/BookingSummaryCard'
 import { PixPaymentSection } from '../../components/PixPaymentSection'
 import { CreditCardForm } from '../../components/CreditCardForm'
 import { PaymentSuccessModal } from '../../components/PaymentSuccessModal'
+import { PaymentPageSkeleton } from '../../components/Skeleton'
 import { usePaymentForm } from '../../hooks/usePaymentForm'
 
 import type { BookingState } from './types'
@@ -220,12 +221,7 @@ export default function PaymentPage() {
           <h1 className="page-title">Finalize o seu Pagamento</h1>
 
           {isLoadingBooking || !booking ? (
-            <div
-              data-testid="payment-loading-skeleton"
-              style={{ padding: '3rem 0', textAlign: 'center' }}
-            >
-              <p>Carregando detalhes da sua reserva...</p>
-            </div>
+            <PaymentPageSkeleton />
           ) : (
             <GridContainer>
               <BookingSummaryCard

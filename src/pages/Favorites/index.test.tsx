@@ -36,6 +36,13 @@ describe('FavoritesPage', () => {
     )
   }
 
+  it('deve exibir skeleton screen enquanto carrega favoritos', () => {
+    vi.mocked(userService.getFavorites).mockImplementationOnce(() => new Promise(() => {}))
+    renderPage()
+
+    expect(screen.getByTestId('favorites-skeleton')).toBeInTheDocument()
+  })
+
   it('deve exibir estado vazio quando não houver hotéis favoritos', async () => {
     vi.mocked(userService.getFavorites).mockResolvedValueOnce([])
     renderPage()

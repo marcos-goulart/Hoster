@@ -67,6 +67,13 @@ describe('PaymentPage', () => {
     )
   }
 
+  it('deve exibir skeleton screen enquanto busca detalhes da reserva', () => {
+    vi.mocked(userService.getBookingById).mockImplementationOnce(() => new Promise(() => {}))
+    renderPaymentPage()
+
+    expect(screen.getByTestId('payment-loading-skeleton')).toBeInTheDocument()
+  })
+
   it('deve exibir pagamento PIX por padrão e confirmar pagamento ao clicar em confirmar', async () => {
     const user = userEvent.setup()
     renderPaymentPage()

@@ -21,7 +21,7 @@ export default function Main() {
   const containerRef = useRef<HTMLDivElement>(null)
   // 1. Inicializa como array vazio para não disparar animação em dados desatualizados
   const [hotels, setHotels] = useState<Hotel[]>([])
-  const [, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(true)
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -83,8 +83,8 @@ export default function Main() {
     <Container ref={containerRef}>
       <Navbar />
       <Banner />
-      <Highlights hotels={featuredHotels} />
-      <Promotions hotels={promotedHotels} />
+      <Highlights hotels={featuredHotels} isLoading={isLoading} />
+      <Promotions hotels={promotedHotels} isLoading={isLoading} />
       <Differentials />
       <Carousel />
       <Reviews />

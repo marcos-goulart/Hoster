@@ -139,3 +139,25 @@ export async function searchAdminAudit(query: string): Promise<AdminAuditRespons
   })
   return data.data
 }
+
+export async function updateUserRole(
+  userId: string,
+  role: 'GUEST' | 'HOST' | 'ADMIN',
+): Promise<AdminAuditUser> {
+  const { data } = await api.patch<{ success: boolean; data: AdminAuditUser }>(
+    `/admin/users/${userId}/role`,
+    { role },
+  )
+  return data.data
+}
+
+export async function cancelBookingByAdmin(
+  bookingId: string,
+  reason?: string,
+): Promise<AdminAuditBooking> {
+  const { data } = await api.post<{ success: boolean; data: AdminAuditBooking }>(
+    `/admin/bookings/${bookingId}/cancel`,
+    reason ? { reason } : {},
+  )
+  return data.data
+}

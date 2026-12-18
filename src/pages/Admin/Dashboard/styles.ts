@@ -13,17 +13,23 @@ export const DashboardHeader = styled.div`
   align-items: flex-start;
   gap: 16px;
   margin-bottom: 28px;
+  width: 100%;
+
+  > div:first-child {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
 
   h1 {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.9rem;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
     margin: 0 0 6px;
   }
 
   p {
     margin: 0;
-    color: #736964;
+    color: var(--admin-text-muted, #736964);
     font-size: 0.95rem;
   }
 `
@@ -32,6 +38,12 @@ export const ExportActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
 `
 
 export const ExportButton = styled.button<{ $variant?: 'primary' | 'secondary' }>`
@@ -43,9 +55,12 @@ export const ExportButton = styled.button<{ $variant?: 'primary' | 'secondary' }
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid ${({ $variant }) => ($variant === 'primary' ? '#8c5a3c' : '#e8e2db')};
-  background: ${({ $variant }) => ($variant === 'primary' ? '#8c5a3c' : '#ffffff')};
-  color: ${({ $variant }) => ($variant === 'primary' ? '#ffffff' : '#2c1e16')};
+  border: 1px solid
+    ${({ $variant }) =>
+      $variant === 'primary' ? 'var(--admin-accent, #8c5a3c)' : 'var(--admin-border, #e8e2db)'};
+  background: ${({ $variant }) =>
+    $variant === 'primary' ? 'var(--admin-accent, #8c5a3c)' : 'var(--admin-surface, #ffffff)'};
+  color: ${({ $variant }) => ($variant === 'primary' ? '#ffffff' : 'var(--admin-text, #2c1e16)')};
   transition: opacity 0.2s ease;
 
   &:disabled {
@@ -70,16 +85,16 @@ export const KpiGrid = styled.div`
 `
 
 export const KpiCard = styled.div`
-  background: #ffffff;
-  border: 1px solid #e8e2db;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border, #e8e2db);
   border-radius: 14px;
   padding: 20px;
-  box-shadow: 0 6px 20px rgba(44, 30, 22, 0.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 
   .kpi-label {
     font-size: 0.82rem;
     font-weight: 600;
-    color: #736964;
+    color: var(--admin-text-muted, #736964);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-bottom: 8px;
@@ -89,29 +104,29 @@ export const KpiCard = styled.div`
   .kpi-value {
     font-size: 1.75rem;
     font-weight: 700;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
     margin: 0 0 6px;
   }
 
   .kpi-sub {
     font-size: 0.84rem;
-    color: #5c4033;
+    color: var(--admin-text-secondary, #5c4033);
   }
 `
 
 export const SkeletonCard = styled.div`
   height: 116px;
   border-radius: 14px;
-  background: #efe9e2;
+  background: var(--admin-skeleton, #efe9e2);
   animation: ${shimmer} 1.4s ease-in-out infinite;
 `
 
 export const RevenueSection = styled.section`
-  background: #ffffff;
-  border: 1px solid #e8e2db;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border, #e8e2db);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 6px 20px rgba(44, 30, 22, 0.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 
   .section-top {
     display: flex;
@@ -120,19 +135,24 @@ export const RevenueSection = styled.section`
     align-items: center;
     gap: 16px;
     margin-bottom: 20px;
+
+    p {
+      margin: 0;
+      color: var(--admin-text-muted, #736964);
+    }
   }
 
   h2 {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.35rem;
     margin: 0 0 4px;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
   }
 
   .total-revenue {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2d7d46;
+    color: #3da35d;
   }
 `
 
@@ -150,23 +170,21 @@ export const StatusBreakdown = styled.div`
 export const StatusPill = styled.div<{ $tone: 'confirmed' | 'pending' | 'cancelled' }>`
   padding: 14px 16px;
   border-radius: 12px;
-  background: ${({ $tone }) =>
-    $tone === 'confirmed' ? '#edf7f0' : $tone === 'pending' ? '#fdf6ea' : '#fdecec'};
-  border: 1px solid
-    ${({ $tone }) =>
-      $tone === 'confirmed' ? '#cbe8d4' : $tone === 'pending' ? '#f3dfc0' : '#f7cbcb'};
+  background: var(--admin-surface-alt, #fafaf7);
+  border: 1px solid var(--admin-border, #e8e2db);
 
   .status-title {
     display: block;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #5c4033;
+    color: ${({ $tone }) =>
+      $tone === 'confirmed' ? '#3da35d' : $tone === 'pending' ? '#d99b26' : '#e05252'};
     margin-bottom: 4px;
   }
 
   strong {
     font-size: 1.1rem;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
   }
 `
 

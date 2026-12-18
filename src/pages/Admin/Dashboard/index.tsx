@@ -208,13 +208,20 @@ export default function AdminDashboardPage() {
 
                   return (
                     <g key={point.month}>
-                      <rect x={x} y={y} width={barWidth} height={barHeight} rx={6} fill="#8C5A3C" />
+                      <rect
+                        x={x}
+                        y={y}
+                        width={barWidth}
+                        height={barHeight}
+                        rx={6}
+                        fill="var(--admin-accent, #8C5A3C)"
+                      />
                       <text
                         x={x + barWidth / 2}
                         y={192}
                         textAnchor="middle"
                         fontSize="10"
-                        fill="#5C4033"
+                        fill="var(--admin-text-muted, #5C4033)"
                       >
                         {point.month.slice(2)}
                       </text>

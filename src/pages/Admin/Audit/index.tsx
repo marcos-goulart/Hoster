@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { FaSearch } from 'react-icons/fa'
-import { searchAdminAudit, type AdminAuditResponse } from '../../../services/admin'
+import { toast } from 'sonner'
+import { useAuth } from '../../../hooks/useAuth'
+import {
+  cancelBookingByAdmin,
+  searchAdminAudit,
+  updateUserRole,
+  type AdminAuditBooking,
+  type AdminAuditResponse,
+  type AdminAuditUser,
+} from '../../../services/admin'
 import { logger } from '../../../services/logger'
 import { formatBRL } from '../../../utils/checkoutUtils'
 import {
   AuditCard,
   AuditHeader,
+  CancelModalBox,
+  CancelModalOverlay,
   FilterTab,
   ResultsGrid,
   SearchBarForm,
@@ -17,6 +28,7 @@ import {
 } from './styles'
 
 type AuditTab = 'ALL' | 'BOOKINGS' | 'USERS' | 'HOTELS'
+type UserRoleOption = 'GUEST' | 'HOST' | 'ADMIN'
 
 function getBookingTone(status: string): 'green' | 'amber' | 'red' | 'neutral' {
   if (status === 'CONFIRMED' || status === 'COMPLETED') return 'green'
@@ -32,12 +44,20 @@ function getRoleTone(role: string): 'green' | 'amber' | 'red' | 'neutral' {
 }
 
 export default function AdminAuditPage() {
+  const { user: currentUser } = useAuth()
   const [searchTerm, setSearchTerm] = useState('')
   const [activeTab, setActiveTab] = useState<AuditTab>('ALL')
   const [results, setResults] = useState<AdminAuditResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, UserRoleOption>>({})
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
+
+  const [bookingToCancel, setBookingToCancel] = useState<AdminAuditBooking | null>(null)
+  const [cancelReason, setCancelReason] = useState('')
+  const [isCancellingBooking, setIsCancellingBooking] = useState(false)
 
   const executeSearch = useCallback(async (term: string) => {
     const trimmed = term.trim()
@@ -48,6 +68,11 @@ export default function AdminAuditPage() {
       setError(false)
       const data = await searchAdminAudit(trimmed)
       setResults(data)
+      const nextDrafts: Record<string, UserRoleOption> = {}
+      for (const u of data.users) {
+        nextDrafts[u.id] = (u.role as UserRoleOption) || 'GUEST'
+      }
+      setRoleDrafts(nextDrafts)
     } catch (err) {
       setError(true)
       logger.error('Erro ao executar auditoria unificada', err, {
@@ -81,6 +106,73 @@ export default function AdminAuditPage() {
       clearTimeout(debounceTimerRef.current)
     }
     void executeSearch(searchTerm)
+  }
+
+  const handleUpdateRole = async (targetUser: AdminAuditUser) => {
+    const nextRole = roleDrafts[targetUser.id] || (targetUser.role as UserRoleOption)
+    const isSelf =
+      Boolean(currentUser?.uid) &&
+      (targetUser.id === currentUser?.uid || targetUser.firebaseUid === currentUser?.uid)
+
+    if (isSelf && nextRole !== 'ADMIN') {
+      toast.error('Você não pode rebaixar sua própria conta administrativa.')
+      return
+    }
+
+    try {
+      setUpdatingUserId(targetUser.id)
+      const updated = await updateUserRole(targetUser.id, nextRole)
+      setResults((prev) =>
+        prev
+          ? {
+              ...prev,
+              users: prev.users.map((u) =>
+                u.id === targetUser.id ? { ...u, role: updated.role } : u,
+              ),
+            }
+          : prev,
+      )
+      toast.success(`Papel de ${targetUser.name} alterado para ${updated.role}.`)
+    } catch (err) {
+      logger.error('Erro ao atualizar papel do usuário', err, {
+        scope: 'AdminAuditPage',
+        targetUserId: targetUser.id,
+      })
+      toast.error('Não foi possível alterar o papel do usuário.')
+    } finally {
+      setUpdatingUserId(null)
+    }
+  }
+
+  const handleConfirmCancelBooking = async () => {
+    if (!bookingToCancel || isCancellingBooking) return
+
+    try {
+      setIsCancellingBooking(true)
+      const trimmedReason = cancelReason.trim() || undefined
+      const updated = await cancelBookingByAdmin(bookingToCancel.id, trimmedReason)
+      setResults((prev) =>
+        prev
+          ? {
+              ...prev,
+              bookings: prev.bookings.map((b) =>
+                b.id === bookingToCancel.id ? { ...b, status: updated.status } : b,
+              ),
+            }
+          : prev,
+      )
+      toast.success('Reserva cancelada administrativamente com sucesso.')
+      setBookingToCancel(null)
+      setCancelReason('')
+    } catch (err) {
+      logger.error('Erro ao cancelar reserva administrativamente', err, {
+        scope: 'AdminAuditPage',
+        bookingId: bookingToCancel.id,
+      })
+      toast.error('Não foi possível cancelar a reserva.')
+    } finally {
+      setIsCancellingBooking(false)
+    }
   }
 
   const bookingsCount = results?.bookings.length ?? 0
@@ -186,31 +278,53 @@ export default function AdminAuditPage() {
             <SectionBlock>
               <h2>Reservas ({bookingsCount})</h2>
               <ResultsGrid>
-                {results.bookings.map((booking) => (
-                  <AuditCard key={booking.id}>
-                    <div className="card-header">
-                      <div>
-                        <span className="card-title">{booking.guestFullName}</span>{' '}
-                        <span className="card-id">#{booking.id}</span>
+                {results.bookings.map((booking) => {
+                  const canAdminCancel =
+                    booking.status === 'PENDING_PAYMENT' ||
+                    booking.status === 'PENDING' ||
+                    booking.status === 'CONFIRMED'
+
+                  return (
+                    <AuditCard key={booking.id}>
+                      <div className="card-header">
+                        <div>
+                          <span className="card-title">{booking.guestFullName}</span>{' '}
+                          <span className="card-id">#{booking.id}</span>
+                        </div>
+                        <StatusBadge $tone={getBookingTone(booking.status)}>
+                          {booking.status}
+                        </StatusBadge>
                       </div>
-                      <StatusBadge $tone={getBookingTone(booking.status)}>
-                        {booking.status}
-                      </StatusBadge>
-                    </div>
-                    <div className="card-meta">
-                      <span>E-mail: {booking.guestEmail}</span>
-                      <span>Doc: {booking.guestDocument}</span>
-                      <span>Hotel: {booking.room?.hotel?.name || '—'}</span>
-                      <span>Quarto: {booking.room?.title || '—'}</span>
-                      <span>
-                        Estadia: {new Date(booking.checkIn).toLocaleDateString('pt-BR')} até{' '}
-                        {new Date(booking.checkOut).toLocaleDateString('pt-BR')}
-                      </span>
-                      {booking.period && <span>Período: {booking.period}</span>}
-                      <span className="price-strong">{formatBRL(booking.totalPrice)}</span>
-                    </div>
-                  </AuditCard>
-                ))}
+                      <div className="card-meta">
+                        <span>E-mail: {booking.guestEmail}</span>
+                        <span>Doc: {booking.guestDocument}</span>
+                        <span>Hotel: {booking.room?.hotel?.name || '—'}</span>
+                        <span>Quarto: {booking.room?.title || '—'}</span>
+                        <span>
+                          Estadia: {new Date(booking.checkIn).toLocaleDateString('pt-BR')} até{' '}
+                          {new Date(booking.checkOut).toLocaleDateString('pt-BR')}
+                        </span>
+                        {booking.period && <span>Período: {booking.period}</span>}
+                        <span className="price-strong">{formatBRL(booking.totalPrice)}</span>
+                      </div>
+
+                      {canAdminCancel && (
+                        <div className="card-actions">
+                          <button
+                            type="button"
+                            className="btn-danger"
+                            onClick={() => {
+                              setBookingToCancel(booking)
+                              setCancelReason('')
+                            }}
+                          >
+                            Cancelar Reserva
+                          </button>
+                        </div>
+                      )}
+                    </AuditCard>
+                  )
+                })}
               </ResultsGrid>
             </SectionBlock>
           )}
@@ -219,22 +333,65 @@ export default function AdminAuditPage() {
             <SectionBlock>
               <h2>Usuários ({usersCount})</h2>
               <ResultsGrid>
-                {results.users.map((user) => (
-                  <AuditCard key={user.id}>
-                    <div className="card-header">
-                      <div>
-                        <span className="card-title">{user.name}</span>{' '}
-                        <span className="card-id">UID: {user.firebaseUid || user.id}</span>
+                {results.users.map((user) => {
+                  const selectedRole = roleDrafts[user.id] || (user.role as UserRoleOption)
+                  const isSelf =
+                    Boolean(currentUser?.uid) &&
+                    (user.id === currentUser?.uid || user.firebaseUid === currentUser?.uid)
+                  const isUnchanged = selectedRole === user.role
+                  const isSelfDemote = isSelf && selectedRole !== 'ADMIN'
+
+                  return (
+                    <AuditCard key={user.id}>
+                      <div className="card-header">
+                        <div>
+                          <span className="card-title">{user.name}</span>{' '}
+                          <span className="card-id">UID: {user.firebaseUid || user.id}</span>
+                        </div>
+                        <StatusBadge $tone={getRoleTone(user.role)}>{user.role}</StatusBadge>
                       </div>
-                      <StatusBadge $tone={getRoleTone(user.role)}>{user.role}</StatusBadge>
-                    </div>
-                    <div className="card-meta">
-                      <span>E-mail: {user.email}</span>
-                      {user.document && <span>Doc: {user.document}</span>}
-                      <span>Cadastro: {new Date(user.createdAt).toLocaleDateString('pt-BR')}</span>
-                    </div>
-                  </AuditCard>
-                ))}
+                      <div className="card-meta">
+                        <span>E-mail: {user.email}</span>
+                        {user.document && <span>Doc: {user.document}</span>}
+                        <span>
+                          Cadastro: {new Date(user.createdAt).toLocaleDateString('pt-BR')}
+                        </span>
+                      </div>
+
+                      <div className="card-actions">
+                        <select
+                          className="role-select"
+                          aria-label={`Papel de ${user.name}`}
+                          value={selectedRole}
+                          disabled={updatingUserId === user.id}
+                          onChange={(e) =>
+                            setRoleDrafts((prev) => ({
+                              ...prev,
+                              [user.id]: e.target.value as UserRoleOption,
+                            }))
+                          }
+                        >
+                          <option value="GUEST">GUEST</option>
+                          <option value="HOST">HOST</option>
+                          <option value="ADMIN">ADMIN</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          className="btn-action"
+                          disabled={updatingUserId === user.id || isUnchanged || isSelfDemote}
+                          onClick={() => void handleUpdateRole(user)}
+                        >
+                          {updatingUserId === user.id ? 'Salvando...' : 'Alterar Papel'}
+                        </button>
+
+                        {isSelf && (
+                          <span className="self-note">Sua conta atual não pode ser rebaixada.</span>
+                        )}
+                      </div>
+                    </AuditCard>
+                  )
+                })}
               </ResultsGrid>
             </SectionBlock>
           )}
@@ -265,6 +422,50 @@ export default function AdminAuditPage() {
             </SectionBlock>
           )}
         </>
+      )}
+
+      {bookingToCancel && (
+        <CancelModalOverlay onClick={() => !isCancellingBooking && setBookingToCancel(null)}>
+          <CancelModalBox
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-cancel-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="admin-cancel-modal-title">Cancelar Reserva Administrativamente</h2>
+            <p>
+              Você está prestes a cancelar a reserva <strong>#{bookingToCancel.id}</strong> de{' '}
+              <strong>{bookingToCancel.guestFullName}</strong>. O hóspede receberá uma notificação
+              automática.
+            </p>
+            <label htmlFor="admin-cancel-reason">Motivo do cancelamento (opcional)</label>
+            <textarea
+              id="admin-cancel-reason"
+              maxLength={500}
+              placeholder="Ex: Solicitação de suporte prioritário..."
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+            />
+            <div className="actions">
+              <button
+                type="button"
+                className="btn-cancel"
+                disabled={isCancellingBooking}
+                onClick={() => setBookingToCancel(null)}
+              >
+                Voltar
+              </button>
+              <button
+                type="button"
+                className="btn-confirm-danger"
+                disabled={isCancellingBooking}
+                onClick={() => void handleConfirmCancelBooking()}
+              >
+                {isCancellingBooking ? 'Cancelando...' : 'Confirmar Cancelamento'}
+              </button>
+            </div>
+          </CancelModalBox>
+        </CancelModalOverlay>
       )}
     </div>
   )

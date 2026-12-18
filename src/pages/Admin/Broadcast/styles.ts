@@ -6,13 +6,13 @@ export const BroadcastHeader = styled.div`
   h1 {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.9rem;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
     margin: 0 0 6px;
   }
 
   p {
     margin: 0;
-    color: #736964;
+    color: var(--admin-text-muted, #736964);
     font-size: 0.95rem;
   }
 `
@@ -29,14 +29,14 @@ export const BroadcastGrid = styled.div`
 `
 
 export const FormCard = styled.form`
-  background: #ffffff;
-  border: 1px solid #e8e2db;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border, #e8e2db);
   border-radius: 16px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  box-shadow: 0 6px 20px rgba(44, 30, 22, 0.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 
   .field-group {
     display: flex;
@@ -47,7 +47,7 @@ export const FormCard = styled.form`
   label {
     font-size: 0.88rem;
     font-weight: 600;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
   }
 
   input,
@@ -56,15 +56,15 @@ export const FormCard = styled.form`
     width: 100%;
     padding: 11px 14px;
     border-radius: 10px;
-    border: 1px solid #d2c8bf;
+    border: 1px solid var(--admin-input-border, #d2c8bf);
     font-family: inherit;
     font-size: 0.94rem;
-    color: #2c1e16;
-    background: #ffffff;
+    color: var(--admin-text, #2c1e16);
+    background: var(--admin-surface-alt, #ffffff);
 
     &:focus {
       outline: none;
-      border-color: #8c5a3c;
+      border-color: var(--admin-accent, #8c5a3c);
     }
   }
 
@@ -122,26 +122,26 @@ export const FormCard = styled.form`
 `
 
 export const PreviewCard = styled.div`
-  background: #ffffff;
-  border: 1px solid #e8e2db;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border, #e8e2db);
   border-radius: 16px;
   padding: 22px;
-  box-shadow: 0 6px 20px rgba(44, 30, 22, 0.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 
   .preview-title {
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #736964;
+    color: var(--admin-text-muted, #736964);
     margin: 0 0 14px;
   }
 
   .bell-mockup {
-    border: 1px solid #e8e2db;
+    border: 1px solid var(--admin-border, #e8e2db);
     border-radius: 12px;
     padding: 16px;
-    background: #fafaf7;
+    background: var(--admin-surface-alt, #fafaf7);
     display: flex;
     gap: 12px;
     align-items: flex-start;
@@ -151,8 +151,8 @@ export const PreviewCard = styled.div`
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: #f5efe8;
-    color: #8c5a3c;
+    background: var(--admin-hover-bg, #f5efe8);
+    color: var(--admin-accent, #8c5a3c);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -175,27 +175,27 @@ export const PreviewCard = styled.div`
   .type-pill {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #8c5a3c;
-    background: #f5efe8;
+    color: var(--admin-accent, #8c5a3c);
+    background: var(--admin-hover-bg, #f5efe8);
     padding: 2px 8px;
     border-radius: 999px;
   }
 
   .time-label {
     font-size: 0.75rem;
-    color: #736964;
+    color: var(--admin-text-muted, #736964);
   }
 
   h3 {
     margin: 0 0 4px;
     font-size: 0.96rem;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
   }
 
   p {
     margin: 0;
     font-size: 0.88rem;
-    color: #5c4033;
+    color: var(--admin-text-secondary, #5c4033);
     line-height: 1.45;
   }
 
@@ -204,7 +204,7 @@ export const PreviewCard = styled.div`
     margin-top: 8px;
     font-size: 0.8rem;
     font-weight: 600;
-    color: #8c5a3c;
+    color: var(--admin-accent, #8c5a3c);
   }
 `
 
@@ -222,21 +222,22 @@ export const ConfirmOverlay = styled.div`
 export const ConfirmBox = styled.div`
   width: 100%;
   max-width: 440px;
-  background: #ffffff;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border, #e8e2db);
   border-radius: 16px;
   padding: 28px;
-  box-shadow: 0 16px 40px rgba(44, 30, 22, 0.18);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 
   h2 {
     font-family: 'Playfair Display', Georgia, serif;
     margin: 0 0 10px;
     font-size: 1.35rem;
-    color: #2c1e16;
+    color: var(--admin-text, #2c1e16);
   }
 
   p {
     margin: 0 0 22px;
-    color: #5c4033;
+    color: var(--admin-text-secondary, #5c4033);
     font-size: 0.92rem;
     line-height: 1.5;
   }
@@ -252,17 +253,17 @@ export const ConfirmBox = styled.div`
     border-radius: 10px;
     font-weight: 600;
     cursor: pointer;
-    border: 1px solid #e8e2db;
+    border: 1px solid var(--admin-border, #e8e2db);
   }
 
   .btn-cancel {
-    background: #ffffff;
-    color: #2c1e16;
+    background: var(--admin-surface-alt, #ffffff);
+    color: var(--admin-text, #2c1e16);
   }
 
   .btn-confirm {
-    background: #8c5a3c;
+    background: var(--admin-accent, #8c5a3c);
     color: #ffffff;
-    border-color: #8c5a3c;
+    border-color: var(--admin-accent, #8c5a3c);
   }
 `

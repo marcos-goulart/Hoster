@@ -75,7 +75,7 @@ export default function AllHotelsPage() {
   return (
     <Container>
       <Navbar />
-      <MainSection>
+      <MainSection id="main-content" tabIndex={-1}>
         <div className="container">
           {pageContent ? (
             <>

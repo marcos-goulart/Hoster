@@ -16,6 +16,8 @@ import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { useAuth } from './hooks/useAuth'
 import { CustomScrollbar } from './components/CustomScrollBar/CustomScrollbar'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { SkipLink } from './components/SkipLink'
+import { AccessibilityMenu } from './components/AccessibilityMenu'
 
 function AppShell() {
   const { loading: authLoading } = useAuth()
@@ -41,10 +43,12 @@ function AppShell() {
 
   return (
     <AppThemeProvider>
+      <SkipLink />
       <CustomScrollbar />
       <Toaster position="top-right" richColors closeButton />
       <ScrollManager />
       <AppRoutes />
+      <AccessibilityMenu />
       <PageLoadingOverlay />
       <GlobalStyle />
       <Normalize />

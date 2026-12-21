@@ -35,14 +35,22 @@ export function UserDropdownMenu({ user, onLogout, onCloseMobileMenu }: UserDrop
       }
     }
 
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+      }
+    }
+
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside)
       document.addEventListener('touchstart', handleClickOutside)
+      document.addEventListener('keydown', handleKeyDown)
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('touchstart', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
     }
   }, [isOpen])
 
@@ -76,6 +84,8 @@ export function UserDropdownMenu({ user, onLogout, onCloseMobileMenu }: UserDrop
         className="user-trigger-btn"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
+        aria-haspopup="menu"
+        aria-controls="user-dropdown-menu"
       >
         {user?.photoURL ? (
           <img
@@ -92,7 +102,7 @@ export function UserDropdownMenu({ user, onLogout, onCloseMobileMenu }: UserDrop
       </button>
 
       {isOpen && (
-        <DropdownMenu data-testid="user-dropdown-menu">
+        <DropdownMenu id="user-dropdown-menu" data-testid="user-dropdown-menu">
           <div className="user-header">
             {user?.photoURL ? (
               <img

@@ -58,7 +58,7 @@ export default function SearchResultPage() {
         </div>
       </SearchHero>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="container">
           <ResultsLayout>
             <FilterComponent

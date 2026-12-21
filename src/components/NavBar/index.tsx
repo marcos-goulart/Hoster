@@ -125,7 +125,7 @@ export function Navbar() {
             </button>
           </div>
 
-          <div className="navbar-collapse">
+          <nav className="navbar-collapse" aria-label="Navegação principal">
             <ul>
               {!isHomePage ? (
                 <li className="nav-item mobile-home-button">
@@ -177,7 +177,7 @@ export function Navbar() {
                 )}
               </li>
             </ul>
-          </div>
+          </nav>
         </div>
       </NavContainer>
 

@@ -82,12 +82,14 @@ export default function Main() {
   return (
     <Container ref={containerRef}>
       <Navbar />
-      <Banner />
-      <Highlights hotels={featuredHotels} isLoading={isLoading} />
-      <Promotions hotels={promotedHotels} isLoading={isLoading} />
-      <Differentials />
-      <Carousel />
-      <Reviews />
+      <main id="main-content" tabIndex={-1}>
+        <Banner />
+        <Highlights hotels={featuredHotels} isLoading={isLoading} />
+        <Promotions hotels={promotedHotels} isLoading={isLoading} />
+        <Differentials />
+        <Carousel />
+        <Reviews />
+      </main>
       <Footer />
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />

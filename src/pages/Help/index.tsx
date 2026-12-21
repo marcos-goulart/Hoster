@@ -51,9 +51,10 @@ export function HelpPage() {
       subtitle="Tire suas dúvidas ou encontre orientações sobre suas reservas"
     >
       <SearchBox>
-        <FaSearch className="icon" />
+        <FaSearch className="icon" aria-hidden="true" />
         <input
           type="text"
+          aria-label="Buscar na Central de Ajuda"
           placeholder="Busque por dúvida, cancelamento, pagamentos..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -64,12 +65,22 @@ export function HelpPage() {
         {filteredFaqs.length > 0 ? (
           filteredFaqs.map((faq, index) => (
             <FAQItem key={index} $isOpen={openIndex === index}>
-              <button type="button" className="faq-question" onClick={() => toggleFAQ(index)}>
+              <button
+                type="button"
+                className="faq-question"
+                aria-expanded={openIndex === index}
+                aria-controls={`faq-answer-${index}`}
+                onClick={() => toggleFAQ(index)}
+              >
                 <span>{faq.question}</span>
-                {openIndex === index ? <FaChevronUp /> : <FaChevronDown />}
+                {openIndex === index ? (
+                  <FaChevronUp aria-hidden="true" />
+                ) : (
+                  <FaChevronDown aria-hidden="true" />
+                )}
               </button>
               {openIndex === index && (
-                <div className="faq-answer">
+                <div id={`faq-answer-${index}`} className="faq-answer" role="region">
                   <p>{faq.answer}</p>
                 </div>
               )}

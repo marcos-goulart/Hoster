@@ -216,7 +216,7 @@ export default function PaymentPage() {
     <Container>
       <Navbar />
 
-      <MainContent>
+      <MainContent id="main-content" tabIndex={-1}>
         <div className="container">
           <h1 className="page-title">Finalize o seu Pagamento</h1>
 

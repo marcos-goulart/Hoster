@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { IoClose } from 'react-icons/io5'
 import { useLocation } from 'react-router-dom'
 import { LoginForm } from '../LoginForm'
@@ -17,6 +17,17 @@ export function AuthModal({ isOpen, onClose, customMessage }: AuthModalProps) {
   const messageToShow =
     customMessage || (location.state as { authMessage?: string } | null)?.authMessage || null
 
+  useEffect(() => {
+    if (!isOpen) return
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -27,7 +38,7 @@ export function AuthModal({ isOpen, onClose, customMessage }: AuthModalProps) {
 
   return (
     <Overlay onClick={handleOverlayClick}>
-      <ModalContent>
+      <ModalContent role="dialog" aria-modal="true" aria-label="Autenticação na Hoster">
         <CloseButton type="button" onClick={onClose} aria-label="Fechar">
           <IoClose />
         </CloseButton>

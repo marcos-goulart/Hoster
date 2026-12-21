@@ -8,7 +8,7 @@ export default function LoginPage() {
 
   return (
     <LoginContainer>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <AuthCard>
           <TabHeader>
             <button

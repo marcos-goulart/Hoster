@@ -65,7 +65,7 @@ export default function ReservationPage() {
     <Container>
       <Navbar />
 
-      <MainContent>
+      <MainContent id="main-content" tabIndex={-1}>
         <div className="container">
           {isLoading ? (
             <SkeletonGrid data-testid="reservation-skeleton">

@@ -8,6 +8,7 @@ import {
   FaChevronUp,
   FaSignOutAlt,
   FaShieldAlt,
+  FaHotel,
 } from 'react-icons/fa'
 import { getUserInitials } from '../../../utils/userUtils'
 import { DropdownContainer, DropdownMenu } from './styles'
@@ -133,6 +134,12 @@ export function UserDropdownMenu({ user, onLogout, onCloseMobileMenu }: UserDrop
               <FaUser />
               Minha Conta
             </Link>
+            {(user?.role === 'HOST' || user?.role === 'ADMIN') && (
+              <Link to="/anunciar-hotel" onClick={handleLinkClick}>
+                <FaHotel />
+                Anuncie seu Hotel
+              </Link>
+            )}
             {user?.role === 'ADMIN' && (
               <Link to="/admin" onClick={handleLinkClick}>
                 <FaShieldAlt />

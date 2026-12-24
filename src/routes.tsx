@@ -7,8 +7,13 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 const AdminRoute = lazy(() =>
   import('./components/AdminRoute').then((m) => ({ default: m.AdminRoute })),
 )
+const HostRoute = lazy(() =>
+  import('./components/HostRoute').then((m) => ({ default: m.HostRoute })),
+)
+const HostHotelsPage = lazy(() => import('./pages/HostHotels'))
 const AdminLayout = lazy(() => import('./pages/Admin/AdminLayout'))
 const AdminDashboardPage = lazy(() => import('./pages/Admin/Dashboard'))
+const AdminApprovalsPage = lazy(() => import('./pages/Admin/Approvals'))
 const AdminBroadcastPage = lazy(() => import('./pages/Admin/Broadcast'))
 const AdminSettingsPage = lazy(() => import('./pages/Admin/Settings'))
 const AdminAuditPage = lazy(() => import('./pages/Admin/Audit'))
@@ -120,6 +125,16 @@ export function AppRoutes() {
           }
         />
 
+        {/* Portal do Anunciante (HOST e ADMIN) */}
+        <Route
+          path="/anunciar-hotel"
+          element={
+            <HostRoute>
+              <HostHotelsPage />
+            </HostRoute>
+          }
+        />
+
         {/* Painel Administrativo (Code Splitting isolado via React.lazy) */}
         <Route
           path="/admin"
@@ -130,6 +145,7 @@ export function AppRoutes() {
           }
         >
           <Route index element={<AdminDashboardPage />} />
+          <Route path="aprovacoes" element={<AdminApprovalsPage />} />
           <Route path="broadcast" element={<AdminBroadcastPage />} />
           <Route path="configuracoes" element={<AdminSettingsPage />} />
           <Route path="auditoria" element={<AdminAuditPage />} />

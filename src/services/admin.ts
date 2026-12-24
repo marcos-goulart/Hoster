@@ -94,6 +94,35 @@ export interface AdminAuditHotel {
   roomsCount?: number
 }
 
+export interface PendingHotelRoom {
+  id: string
+  title: string
+  subtitle?: string | null
+  pricePerNight: number
+  capacity: number
+  totalUnits: number
+}
+
+export interface PendingHotel {
+  id: string
+  name: string
+  description?: string | null
+  address: string
+  city: string
+  state: string
+  photos: string[]
+  amenities: string[]
+  status: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'PAUSED'
+  rejectionReason?: string | null
+  createdAt: string
+  owner?: {
+    id: string
+    name: string
+    email: string
+  } | null
+  rooms: PendingHotelRoom[]
+}
+
 export interface AdminAuditResponse {
   query: string
   users: AdminAuditUser[]
@@ -158,6 +187,28 @@ export async function cancelBookingByAdmin(
   const { data } = await api.post<{ success: boolean; data: AdminAuditBooking }>(
     `/admin/bookings/${bookingId}/cancel`,
     reason ? { reason } : {},
+  )
+  return data.data
+}
+
+export async function getPendingHotels(): Promise<PendingHotel[]> {
+  const { data } = await api.get<{ success: boolean; count: number; data: PendingHotel[] }>(
+    '/admin/hotels/pending',
+  )
+  return data.data
+}
+
+export async function updateHotelStatusByAdmin(
+  hotelId: string,
+  status: 'APPROVED' | 'REJECTED' | 'PAUSED',
+  rejectionReason?: string,
+): Promise<PendingHotel> {
+  const { data } = await api.patch<{ success: boolean; data: PendingHotel }>(
+    `/admin/hotels/${hotelId}/status`,
+    {
+      status,
+      ...(rejectionReason ? { rejectionReason } : {}),
+    },
   )
   return data.data
 }

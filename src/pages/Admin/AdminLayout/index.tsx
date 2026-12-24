@@ -4,6 +4,7 @@ import {
   FaArrowLeft,
   FaBullhorn,
   FaChartLine,
+  FaClipboardCheck,
   FaCog,
   FaMoon,
   FaSearch,
@@ -47,6 +48,10 @@ export default function AdminLayout() {
             <NavLink to="/admin" end>
               <FaChartLine aria-hidden="true" />
               Dashboard
+            </NavLink>
+            <NavLink to="/admin/aprovacoes">
+              <FaClipboardCheck aria-hidden="true" />
+              Aprovações
             </NavLink>
             <NavLink to="/admin/broadcast">
               <FaBullhorn aria-hidden="true" />
